@@ -19,6 +19,8 @@ public class ReplyToDownlinkCommandHandler(
 {
     public async Task Handle(ReplyToDownlinkCommand request, CancellationToken cancellationToken)
     {
+        UplinkElementsValidator.Validate(request.Elements);
+
         var dialogue = await dialogueRepository.FindById(request.DialogueId, cancellationToken);
         if (dialogue is null)
             throw new Exception($"Dialogue {request.DialogueId} not found");

@@ -22,6 +22,8 @@ public class BeginDialogueCommandHandler(
         logger.Information("Beginning new dialogue with {Recipient} (Elements: {@Elements})",
             request.Recipient, request.Elements);
 
+        UplinkElementsValidator.Validate(request.Elements);
+
         var allAircraft = await aircraftRepository.All(cancellationToken);
         var aircraftConnection =
             allAircraft.FirstOrDefault(a => a.Callsign == request.Recipient && a.DataAuthorityState == DataAuthorityState.CurrentDataAuthority)
