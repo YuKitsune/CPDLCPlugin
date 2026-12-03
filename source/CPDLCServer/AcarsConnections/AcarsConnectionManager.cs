@@ -11,6 +11,7 @@ using CPDLCServer.Infrastructure;
 using CPDLCServer.Logging;
 using CPDLCServer.Persistence;
 using CPDLCServer.Security;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Serilog.Context;
 
@@ -235,24 +236,12 @@ public class AcarsConnectionManager(
         var stationId = acarsConnection.StationId;
 
         var subscribeTaskCancellationSource = new CancellationTokenSource();
-        var subscribeTask = Task.WhenAll(
-            Subscribe(
-                acarsConnectionId,
-                stationId,
-                acarsConnection,
-                mediator,
-                subscribeTaskCancellationSource.Token),
-            SubscribeAdsc(
-                acarsConnectionId,
-                stationId,
-                acarsConnection,
-                mediator,
-                subscribeTaskCancellationSource.Token),
-            SubscribeControl(
-                acarsConnectionId,
-                acarsConnection,
-                mediator,
-                subscribeTaskCancellationSource.Token));
+        var subscribeTask = Subscribe(
+            acarsConnectionId,
+            stationId,
+            acarsConnection,
+            mediator,
+            subscribeTaskCancellationSource.Token);
 
         var acarsConnectionHandle = new AcarsConnectionHandle(
             settingsId,
@@ -283,13 +272,15 @@ public class AcarsConnectionManager(
             _logger.ForContext<HoppieAcarsConnection>());
     }
 
+    // Reads the messages one at a time, so that a message is processed only after the messages that arrived before it.
+    // For example, a downlink that arrives just after a logon request is processed after the logon.
     async Task Subscribe(string acarsConnectionId, string stationId, IAcarsConnection acarsConnection, IUnitOfWorkMediator mediator, CancellationToken cancellationToken)
     {
         var subscriptionLogger = _logger.ForContext(LogArea.AcarsConnectionIdPropertyName, acarsConnectionId);
 
         try
         {
-            await foreach (var downlinkMessage in acarsConnection.MessageReader.ReadAllAsync(cancellationToken))
+            await foreach (var message in acarsConnection.MessageReader.ReadAllAsync(cancellationToken))
             {
                 // TODO: Make this configurable
                 // Linked to the subscription, so that a stopped connection does not wait for the timeout
@@ -302,10 +293,7 @@ public class AcarsConnectionManager(
                 try
                 {
                     await mediator.Publish(
-                        new DownlinkReceivedNotification(
-                            acarsConnectionId,
-                            stationId,
-                            downlinkMessage),
+                        CreateNotification(acarsConnectionId, stationId, message),
                         publishTimeoutCancellationTokenSource.Token);
                 }
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -315,11 +303,11 @@ public class AcarsConnectionManager(
                 }
                 catch (OperationCanceledException) when (publishTimeoutCancellationTokenSource.Token.IsCancellationRequested)
                 {
-                    subscriptionLogger.Warning("Timeout handling downlink {Downlink}", downlinkMessage);
+                    subscriptionLogger.Warning("Timeout handling message {Message}", message);
                 }
                 catch (Exception ex)
                 {
-                    subscriptionLogger.Error(ex, "Failed to relay {MessageType}", downlinkMessage.GetType());
+                    subscriptionLogger.Error(ex, "Failed to relay {MessageType}", message.GetType());
                 }
             }
         }
@@ -329,93 +317,15 @@ public class AcarsConnectionManager(
         }
     }
 
-    async Task SubscribeAdsc(string acarsConnectionId, string stationId, IAcarsConnection acarsConnection, IUnitOfWorkMediator mediator, CancellationToken cancellationToken)
+    static INotification CreateNotification(string acarsConnectionId, string stationId, ReceivedAcarsMessage message)
     {
-        var subscriptionLogger = _logger.ForContext(LogArea.AcarsConnectionIdPropertyName, acarsConnectionId);
-
-        try
+        return message switch
         {
-            await foreach (var adscMessage in acarsConnection.AdscMessageReader.ReadAllAsync(cancellationToken))
-            {
-                // TODO: Make this configurable
-                // Linked to the subscription, so that a stopped connection does not wait for the timeout
-                using var publishTimeoutCancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                publishTimeoutCancellationTokenSource.CancelAfter(TimeSpan.FromSeconds(10));
-
-                // The handlers of the message write the ACARS connection ID in their log entries
-                using var _ = LogContext.PushProperty(LogArea.AcarsConnectionIdPropertyName, acarsConnectionId);
-
-                try
-                {
-                    await mediator.Publish(
-                        new AdscMessageReceivedNotification(
-                            acarsConnectionId,
-                            stationId,
-                            adscMessage),
-                        publishTimeoutCancellationTokenSource.Token);
-                }
-                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-                {
-                    subscriptionLogger.Information("ADS-C subscription canceled");
-                    return;
-                }
-                catch (OperationCanceledException) when (publishTimeoutCancellationTokenSource.Token.IsCancellationRequested)
-                {
-                    subscriptionLogger.Warning("Timeout handling ADS-C message {AdscMessage}", adscMessage);
-                }
-                catch (Exception ex)
-                {
-                    subscriptionLogger.Error(ex, "Failed to relay {MessageType}", adscMessage.GetType());
-                }
-            }
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            subscriptionLogger.Information("ADS-C subscription canceled");
-        }
-    }
-
-    async Task SubscribeControl(string acarsConnectionId, IAcarsConnection acarsConnection, IUnitOfWorkMediator mediator, CancellationToken cancellationToken)
-    {
-        var subscriptionLogger = _logger.ForContext(LogArea.AcarsConnectionIdPropertyName, acarsConnectionId);
-
-        try
-        {
-            await foreach (var controlMessage in acarsConnection.ControlMessageReader.ReadAllAsync(cancellationToken))
-            {
-                // TODO: Make this configurable
-                // Linked to the subscription, so that a stopped connection does not wait for the timeout
-                using var publishTimeoutCancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                publishTimeoutCancellationTokenSource.CancelAfter(TimeSpan.FromSeconds(10));
-
-                // The handlers of the message write the ACARS connection ID in their log entries
-                using var _ = LogContext.PushProperty(LogArea.AcarsConnectionIdPropertyName, acarsConnectionId);
-
-                try
-                {
-                    await mediator.Publish(
-                        new ControlMessageReceivedNotification(acarsConnectionId, controlMessage),
-                        publishTimeoutCancellationTokenSource.Token);
-                }
-                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-                {
-                    subscriptionLogger.Information("Control message subscription canceled");
-                    return;
-                }
-                catch (OperationCanceledException) when (publishTimeoutCancellationTokenSource.Token.IsCancellationRequested)
-                {
-                    subscriptionLogger.Warning("Timeout handling control message {ControlMessage}", controlMessage);
-                }
-                catch (Exception ex)
-                {
-                    subscriptionLogger.Error(ex, "Failed to relay {MessageType}", controlMessage.GetType());
-                }
-            }
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            subscriptionLogger.Information("Control message subscription canceled");
-        }
+            ReceivedDownlink downlink => new DownlinkReceivedNotification(acarsConnectionId, stationId, downlink),
+            ReceivedAdscMessage adscMessage => new AdscMessageReceivedNotification(acarsConnectionId, stationId, adscMessage),
+            ReceivedControlMessage controlMessage => new ControlMessageReceivedNotification(acarsConnectionId, controlMessage),
+            _ => throw new NotSupportedException($"ACARS message type {message.GetType().Name} is not supported")
+        };
     }
 
     record AcarsConnectionHandle(

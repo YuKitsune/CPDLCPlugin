@@ -29,9 +29,8 @@ public class HoppieAcarsConnection : IAcarsConnection
     readonly AcarsTrafficLog _trafficLog;
     readonly ILogger _logger;
 
-    readonly Channel<ReceivedDownlink> _messageChannel = Channel.CreateUnbounded<ReceivedDownlink>();
-    readonly Channel<ReceivedAdscMessage> _adscMessageChannel = Channel.CreateUnbounded<ReceivedAdscMessage>();
-    readonly Channel<ReceivedControlMessage> _controlMessageChannel = Channel.CreateUnbounded<ReceivedControlMessage>();
+    // One channel for all received messages, so that they are processed in the order that they arrived
+    readonly Channel<ReceivedAcarsMessage> _messageChannel = Channel.CreateUnbounded<ReceivedAcarsMessage>();
 
     // The message ID of the last logon request from each aircraft. The reply to the logon request refers to it.
     readonly ConcurrentDictionary<string, int> _logonRequestMessageIds = new();
@@ -46,9 +45,7 @@ public class HoppieAcarsConnection : IAcarsConnection
 
     bool _disposed;
 
-    public ChannelReader<ReceivedDownlink> MessageReader => _messageChannel.Reader;
-    public ChannelReader<ReceivedAdscMessage> AdscMessageReader => _adscMessageChannel.Reader;
-    public ChannelReader<ReceivedControlMessage> ControlMessageReader => _controlMessageChannel.Reader;
+    public ChannelReader<ReceivedAcarsMessage> MessageReader => _messageChannel.Reader;
     public string StationId => _configuration.StationIdentifier;
 
     public HoppieAcarsConnection(
@@ -484,7 +481,7 @@ public class HoppieAcarsConnection : IAcarsConnection
                 if (controlMessage is not null)
                 {
                     _logger.Information("Received {ControlMessage} from {From}", controlMessage.GetType().Name, from);
-                    _controlMessageChannel.Writer.TryWrite(controlMessage);
+                    _messageChannel.Writer.TryWrite(controlMessage);
                     break;
                 }
 
@@ -504,7 +501,7 @@ public class HoppieAcarsConnection : IAcarsConnection
                     break;
 
                 _logger.Information("Received {MessageType} from {From}", type, from);
-                _adscMessageChannel.Writer.TryWrite(adscMessage);
+                _messageChannel.Writer.TryWrite(adscMessage);
                 break;
 
             default:

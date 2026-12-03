@@ -1,8 +1,9 @@
+using CPDLCServer.AcarsConnections;
 using CPDLCServer.AdscContracts.Reports;
 namespace CPDLCServer.AdscContracts;
 
 // Raw ADS-C data as parsed from an ACARS packet, before being assigned to a contract.
-public abstract record ReceivedAdscMessage(string Sender, DateTimeOffset Received);
+public abstract record ReceivedAdscMessage(string Sender, DateTimeOffset Received) : ReceivedAcarsMessage;
 
 public record ReceivedAdscReport(
     string Sender,

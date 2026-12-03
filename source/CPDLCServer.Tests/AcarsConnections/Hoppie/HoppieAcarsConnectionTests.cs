@@ -291,7 +291,7 @@ public class HoppieAcarsConnectionTests : IDisposable
         await Task.Delay(100); // Give polling task time to start
 
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        var message = await connection.MessageReader.ReadAsync(cts.Token);
+        var message = await ReadMessage<ReceivedDownlink>(connection, cts.Token);
 
         // Assert
         Assert.Equal("UAL123", message.Sender);
@@ -314,7 +314,7 @@ public class HoppieAcarsConnectionTests : IDisposable
         await Task.Delay(100); // Give polling task time to start
 
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        var message = await connection.MessageReader.ReadAsync(cts.Token);
+        var message = await ReadMessage<ReceivedDownlink>(connection, cts.Token);
 
         // Assert
         Assert.Equal("UAL123", message.Sender);
@@ -338,7 +338,7 @@ public class HoppieAcarsConnectionTests : IDisposable
         await Task.Delay(100); // Give polling task time to start
 
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        var message = await connection.MessageReader.ReadAsync(cts.Token);
+        var message = await ReadMessage<ReceivedDownlink>(connection, cts.Token);
 
         // Assert - DM9 REQUEST CLIMB TO [altitude] and DM65 DUE TO WEATHER
         Assert.Equal(2, message.Elements.Count);
@@ -361,7 +361,7 @@ public class HoppieAcarsConnectionTests : IDisposable
         await Task.Delay(100); // Give polling task time to start
 
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        var controlMessage = await connection.ControlMessageReader.ReadAsync(cts.Token);
+        var controlMessage = await ReadMessage<ReceivedControlMessage>(connection, cts.Token);
 
         // Assert - the logon request is a control message, and not a downlink
         var logonRequest = Assert.IsType<ReceivedLogonRequest>(controlMessage);
@@ -382,7 +382,7 @@ public class HoppieAcarsConnectionTests : IDisposable
         await Task.Delay(100); // Give polling task time to start
 
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        await connection.ControlMessageReader.ReadAsync(cts.Token);
+        await ReadMessage<ReceivedControlMessage>(connection, cts.Token);
 
         // Act
         await connection.AcceptLogon("UAL123", 9, CancellationToken.None);
@@ -413,7 +413,7 @@ public class HoppieAcarsConnectionTests : IDisposable
         await Task.Delay(100); // Give polling task time to start
 
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        var controlMessage = await connection.ControlMessageReader.ReadAsync(cts.Token);
+        var controlMessage = await ReadMessage<ReceivedControlMessage>(connection, cts.Token);
 
         // Assert
         var logoff = Assert.IsType<ReceivedLogoff>(controlMessage);
@@ -435,8 +435,8 @@ public class HoppieAcarsConnectionTests : IDisposable
         await Task.Delay(100); // Give polling task time to start
 
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        var message1 = await connection.MessageReader.ReadAsync(cts.Token);
-        var message2 = await connection.MessageReader.ReadAsync(cts.Token);
+        var message1 = await ReadMessage<ReceivedDownlink>(connection, cts.Token);
+        var message2 = await ReadMessage<ReceivedDownlink>(connection, cts.Token);
 
         // Assert
         Assert.Equal("UAL123", message1.Sender);
@@ -461,7 +461,7 @@ public class HoppieAcarsConnectionTests : IDisposable
         await Task.Delay(100); // Give polling task time to start
 
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        var message = await connection.MessageReader.ReadAsync(cts.Token);
+        var message = await ReadMessage<ReceivedDownlink>(connection, cts.Token);
 
         // Assert
         Assert.Equal("REQUEST CLIMB DUE TO A/C PERFORMANCE", MessageText.Format(message.Elements));
@@ -483,7 +483,7 @@ public class HoppieAcarsConnectionTests : IDisposable
         await Task.Delay(100); // Give polling task time to start
 
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        var message = await connection.MessageReader.ReadAsync(cts.Token);
+        var message = await ReadMessage<ReceivedDownlink>(connection, cts.Token);
 
         // Assert
         Assert.Equal(expectedType, message.ResponseType);
@@ -506,7 +506,7 @@ public class HoppieAcarsConnectionTests : IDisposable
         await Task.Delay(100); // Give polling task time to start
 
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        var message = await connection.MessageReader.ReadAsync(cts.Token);
+        var message = await ReadMessage<ReceivedDownlink>(connection, cts.Token);
 
         // Assert
         Assert.Equal(-1, message.MessageId);
@@ -531,7 +531,7 @@ public class HoppieAcarsConnectionTests : IDisposable
         await Task.Delay(100); // Give polling task time to start
 
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        var message = await connection.MessageReader.ReadAsync(cts.Token);
+        var message = await ReadMessage<ReceivedDownlink>(connection, cts.Token);
 
         // Assert
         Assert.Equal("UAL123", message.Sender);
@@ -675,7 +675,7 @@ public class HoppieAcarsConnectionTests : IDisposable
         await Task.Delay(100); // Give polling task time to start
 
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        var message = await connection.AdscMessageReader.ReadAsync(cts.Token);
+        var message = await ReadMessage<ReceivedAdscMessage>(connection, cts.Token);
 
         // Assert
         var reportMessage = Assert.IsType<ReceivedAdscReport>(message);
@@ -703,7 +703,7 @@ public class HoppieAcarsConnectionTests : IDisposable
         await Task.Delay(100); // Give polling task time to start
 
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        var message = await connection.AdscMessageReader.ReadAsync(cts.Token);
+        var message = await ReadMessage<ReceivedAdscMessage>(connection, cts.Token);
 
         // Assert
         var reportMessage = Assert.IsType<ReceivedAdscReport>(message);
@@ -728,7 +728,7 @@ public class HoppieAcarsConnectionTests : IDisposable
         await Task.Delay(100); // Give polling task time to start
 
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        var message = await connection.AdscMessageReader.ReadAsync(cts.Token);
+        var message = await ReadMessage<ReceivedAdscMessage>(connection, cts.Token);
 
         // Assert
         var reportMessage = Assert.IsType<ReceivedAdscReport>(message);
@@ -756,7 +756,7 @@ public class HoppieAcarsConnectionTests : IDisposable
         await Task.Delay(100); // Give polling task time to start
 
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        var message = await connection.AdscMessageReader.ReadAsync(cts.Token);
+        var message = await ReadMessage<ReceivedAdscMessage>(connection, cts.Token);
 
         // Assert
         var reportMessage = Assert.IsType<ReceivedAdscReport>(message);
@@ -784,7 +784,7 @@ public class HoppieAcarsConnectionTests : IDisposable
         await Task.Delay(100); // Give polling task time to start
 
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        var message = await connection.AdscMessageReader.ReadAsync(cts.Token);
+        var message = await ReadMessage<ReceivedAdscMessage>(connection, cts.Token);
 
         // Assert
         var reportMessage = Assert.IsType<ReceivedAdscReport>(message);
@@ -810,7 +810,7 @@ public class HoppieAcarsConnectionTests : IDisposable
         await Task.Delay(100); // Give polling task time to start
 
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        var message = await connection.AdscMessageReader.ReadAsync(cts.Token);
+        var message = await ReadMessage<ReceivedAdscMessage>(connection, cts.Token);
 
         // Assert
         var rejection = Assert.IsType<ReceivedAdscRejection>(message);
@@ -831,7 +831,7 @@ public class HoppieAcarsConnectionTests : IDisposable
         await Task.Delay(100); // Give polling task time to start
 
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        var message = await connection.AdscMessageReader.ReadAsync(cts.Token);
+        var message = await ReadMessage<ReceivedAdscMessage>(connection, cts.Token);
 
         // Assert
         var rejection = Assert.IsType<ReceivedAdscRejection>(message);
@@ -839,7 +839,7 @@ public class HoppieAcarsConnectionTests : IDisposable
     }
 
     [Fact]
-    public async Task Poll_CpdlcAndAdscMessages_AreWrittenToSeparateReaders()
+    public async Task Poll_CpdlcAndAdscMessages_AreWrittenInOrder()
     {
         // Arrange
         var httpHandler = new TestHttpMessageHandler();
@@ -852,14 +852,13 @@ public class HoppieAcarsConnectionTests : IDisposable
         await Task.Delay(100); // Give polling task time to start
 
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        var downlink = await connection.MessageReader.ReadAsync(cts.Token);
-        var adscMessage = await connection.AdscMessageReader.ReadAsync(cts.Token);
+        var downlink = await ReadMessage<ReceivedDownlink>(connection, cts.Token);
+        var adscMessage = await ReadMessage<ReceivedAdscMessage>(connection, cts.Token);
 
         // Assert
         Assert.Equal("UAL123", downlink.Sender);
         Assert.Equal("DAL456", adscMessage.Sender);
         Assert.False(connection.MessageReader.TryRead(out _));
-        Assert.False(connection.AdscMessageReader.TryRead(out _));
     }
 
     [Fact]
@@ -915,7 +914,8 @@ public class HoppieAcarsConnectionTests : IDisposable
 
         // The packet is logged before the message is written to the reader
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        await connection.AdscMessageReader.ReadAsync(cts.Token);
+        await ReadMessage<ReceivedDownlink>(connection, cts.Token);
+        await ReadMessage<ReceivedAdscMessage>(connection, cts.Token);
 
         // Assert
         var entries = await _adscMessageLogRepository.All(CancellationToken.None);
@@ -1075,13 +1075,21 @@ public class HoppieAcarsConnectionTests : IDisposable
         await connection.Send(message, CancellationToken.None);
     }
 
+    // Reads the next received message, and checks its type
+    private static async Task<T> ReadMessage<T>(HoppieAcarsConnection connection, CancellationToken cancellationToken)
+        where T : ReceivedAcarsMessage
+    {
+        var message = await connection.MessageReader.ReadAsync(cancellationToken);
+        return Assert.IsAssignableFrom<T>(message);
+    }
+
     // The connection handles the received messages in sequence. When the last downlink is read, the connection has
     // handled the queued logoff of the downlinks before it.
     private static async Task ReadDownlinks(HoppieAcarsConnection connection, int count)
     {
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         for (var i = 0; i < count; i++)
-            await connection.MessageReader.ReadAsync(cts.Token);
+            await ReadMessage<ReceivedDownlink>(connection, cts.Token);
     }
 
     // Waits until the connection sends the packet. Fails if the packet is not sent in 5 seconds.

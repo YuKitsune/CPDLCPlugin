@@ -1,4 +1,5 @@
 using CPDLC.Messages;
+using CPDLCServer.AcarsConnections;
 namespace CPDLCServer.Cpdlc.Downlinks;
 
 // Raw downlink data as parsed from an ACARS packet, before being assigned to a dialogue.
@@ -8,4 +9,5 @@ public record ReceivedDownlink(
     string Sender,
     CpdlcDownlinkResponseType ResponseType,
     IReadOnlyList<DownlinkMessageElement> Elements,
-    DateTimeOffset Received);
+    DateTimeOffset Received)
+    : ReceivedAcarsMessage;

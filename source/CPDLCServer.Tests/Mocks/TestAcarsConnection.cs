@@ -1,20 +1,14 @@
 using System.Threading.Channels;
 using CPDLCServer.AcarsConnections;
-using CPDLCServer.AdscContracts;
-using CPDLCServer.Cpdlc.Downlinks;
 using CPDLCServer.Cpdlc.Uplinks;
 
 namespace CPDLCServer.Tests.Mocks;
 
 public class TestAcarsConnection(string stationId) : IAcarsConnection
 {
-    private readonly Channel<ReceivedDownlink> _channel = Channel.CreateUnbounded<ReceivedDownlink>();
-    private readonly Channel<ReceivedAdscMessage> _adscChannel = Channel.CreateUnbounded<ReceivedAdscMessage>();
-    private readonly Channel<ReceivedControlMessage> _controlChannel = Channel.CreateUnbounded<ReceivedControlMessage>();
+    private readonly Channel<ReceivedAcarsMessage> _channel = Channel.CreateUnbounded<ReceivedAcarsMessage>();
 
-    public ChannelReader<ReceivedDownlink> MessageReader => _channel.Reader;
-    public ChannelReader<ReceivedAdscMessage> AdscMessageReader => _adscChannel.Reader;
-    public ChannelReader<ReceivedControlMessage> ControlMessageReader => _controlChannel.Reader;
+    public ChannelReader<ReceivedAcarsMessage> MessageReader => _channel.Reader;
     public string StationId => stationId;
 
     public List<string> Connections { get; } = [];

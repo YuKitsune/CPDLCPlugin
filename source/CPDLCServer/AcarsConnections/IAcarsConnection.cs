@@ -1,7 +1,5 @@
 using System.Threading.Channels;
 using CPDLCServer.Contracts;
-using CPDLCServer.AdscContracts;
-using CPDLCServer.Cpdlc.Downlinks;
 using CPDLCServer.Cpdlc.Uplinks;
 
 namespace CPDLCServer.AcarsConnections;
@@ -17,23 +15,14 @@ public interface IAcarsConnection : IAsyncDisposable
     string StationId { get; } // TODO: Can we get rid of this, or consider it internal to the connection?
 
     /// <summary>
-    ///     A <see cref="ChannelReader{T}"/> where CPDLC downlink messages can be read.
+    ///     A <see cref="ChannelReader{T}"/> where the received messages can be read: CPDLC downlinks, ADS-C messages,
+    ///     logon requests and logoffs. The messages are in the order that they arrived.
     /// </summary>
-    ChannelReader<ReceivedDownlink> MessageReader { get; }
-
-    /// <summary>
-    ///     A <see cref="ChannelReader{T}"/> where ADS-C messages can be read.
-    /// </summary>
-    ChannelReader<ReceivedAdscMessage> AdscMessageReader { get; }
-
-    /// <summary>
-    ///     A <see cref="ChannelReader{T}"/> where logon requests and logoffs can be read.
-    /// </summary>
-    ChannelReader<ReceivedControlMessage> ControlMessageReader { get; }
+    ChannelReader<ReceivedAcarsMessage> MessageReader { get; }
 
     /// <summary>
     ///     Initiates the connection to the ACARS network, and starts reading messages.
-    ///     Use <see cref="MessageReader"/>, <see cref="AdscMessageReader"/> and <see cref="ControlMessageReader"/> to read the received messages.
+    ///     Use <see cref="MessageReader"/> to read the received messages.
     /// </summary>
     Task Connect(CancellationToken cancellationToken);
 
