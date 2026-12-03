@@ -21,6 +21,8 @@ public class HoppieAcarsConnection : IAcarsConnection
     // The server is only for VATSIM
     const string FlightSimulationNetwork = "VATSIM";
 
+    static readonly TimeSpan SlowParseThreshold = TimeSpan.FromSeconds(1);
+
     readonly HoppiesConfiguration _configuration;
     readonly HttpClient _httpClient;
     readonly IClock _clock;
@@ -615,8 +617,27 @@ public class HoppieAcarsConnection : IAcarsConnection
             replyToId,
             from,
             responseType,
-            HoppieDownlinkParser.Parse(text),
+            ParseElements(from, text),
             _clock.UtcNow());
+    }
+
+    // The parser can be slow with long text, so log a warning when it is slow
+    IReadOnlyList<DownlinkMessageElement> ParseElements(string from, string text)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        var elements = HoppieDownlinkParser.Parse(text);
+        stopwatch.Stop();
+
+        if (stopwatch.Elapsed > SlowParseThreshold)
+        {
+            _logger.Warning(
+                "Parsing the downlink from {From} took {ElapsedMilliseconds} ms: {Text}",
+                from,
+                stopwatch.ElapsedMilliseconds,
+                text);
+        }
+
+        return elements;
     }
 
     // Packet format: /data2/<message ID>/<reply to ID>/<response type>/<text>

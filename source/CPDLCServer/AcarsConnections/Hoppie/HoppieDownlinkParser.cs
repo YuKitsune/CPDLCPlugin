@@ -12,8 +12,11 @@ public static class HoppieDownlinkParser
     // A message has 5 elements or less
     const int MaxElements = 5;
 
+    // The maximum time for one regex match on the downlink text. If a match takes longer, the text is free text.
+    static readonly TimeSpan MatchTimeout = TimeSpan.FromSeconds(2);
+
     static readonly Regex PlaceholderRegex = new(@"\[([^\]]+)\]");
-    static readonly Regex WhitespaceRegex = new(@"\s+");
+    static readonly Regex WhitespaceRegex = new(@"\s+", RegexOptions.None, MatchTimeout);
 
     // Words in the templates that pilot clients can replace with a different word
     static readonly Dictionary<string, string> Synonyms = new()
@@ -94,12 +97,21 @@ public static class HoppieDownlinkParser
     public static IReadOnlyList<DownlinkMessageElement> Parse(string text)
     {
         var originalText = text.Replace("@", string.Empty).Trim();
-        var normalizedText = Normalize(originalText);
+        var freeText = new DownlinkMessageElement(DownlinkElementIds.FreeText, [originalText]);
 
-        var elements = ParseElements(normalizedText, SpecificPatternGroups, MaxElements)
-                       ?? ParseElements(normalizedText, AllPatternGroups, MaxElements);
+        try
+        {
+            var normalizedText = Normalize(originalText);
 
-        return elements ?? [new DownlinkMessageElement(DownlinkElementIds.FreeText, [originalText])];
+            var elements = ParseElements(normalizedText, SpecificPatternGroups, MaxElements)
+                           ?? ParseElements(normalizedText, AllPatternGroups, MaxElements);
+
+            return elements ?? [freeText];
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            return [freeText];
+        }
     }
 
     static string Normalize(string text)
@@ -222,7 +234,7 @@ public static class HoppieDownlinkParser
         return new ElementPattern(
             definition.Id,
             definition.Parameters.Count,
-            new Regex(regex.ToString(), RegexOptions.CultureInvariant),
+            new Regex(regex.ToString(), RegexOptions.CultureInvariant, MatchTimeout),
             fixedTextLength,
             parameterSpecificity,
             hasAnyTextParameter);
