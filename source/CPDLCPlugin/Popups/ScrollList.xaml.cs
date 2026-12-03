@@ -10,11 +10,18 @@ namespace CPDLCPlugin.Popups;
 // A list of options for a popup. It is always ItemCount items high, and it shows the default option in the middle.
 public partial class ScrollList : UserControl
 {
-    public const double ItemHeight = 20;
+    public const double ItemHeight = 25;
     public const int ItemCount = 9;
+    public const double ScrollBarWidth = 20;
 
-    // The scroll viewer style puts the items in a sunken bevel, so the list is higher than the items
-    public static readonly double ListHeight = ItemHeight * ItemCount + Bevel.BorderThickness.Top + Bevel.BorderThickness.Bottom;
+    // vatSys has more space above and below the items than at the sides
+    public static readonly Thickness ListPadding = new(1, 4, 1, 6);
+
+    // The items are in a sunken bevel with padding, so the list is higher than the items
+    public static readonly double ListHeight =
+        ItemHeight * ItemCount +
+        ListPadding.Top + ListPadding.Bottom +
+        Bevel.BorderThickness.Top + Bevel.BorderThickness.Bottom;
 
     public static readonly DependencyProperty OptionsProperty = DependencyProperty.Register(
         nameof(Options),
@@ -52,15 +59,8 @@ public partial class ScrollList : UserControl
         // The items are made after the layout, so scroll after the layout is complete
         Dispatcher.InvokeAsync(() =>
         {
-            // The scroll viewer style shows the items in an internal scroll viewer, so scroll that one
-            if (List.Template.FindName("ListScrollViewer", List) is not ScrollViewer listScrollViewer ||
-                listScrollViewer.Template.FindName("PART_InternalScrollViewer", listScrollViewer) is not ScrollViewer scrollViewer)
+            if (List.Template.FindName("ListScrollViewer", List) is not ScrollViewer scrollViewer)
                 return;
-
-            // The style does not pass CanContentScroll to the internal scroll viewer.
-            // Without it, the list scrolls by pixels, and the scroll bar buttons do not move one item at a time.
-            scrollViewer.CanContentScroll = true;
-            scrollViewer.UpdateLayout();
 
             var count = Options.Length;
             var defaultIndex = Array.FindIndex(Options, o => o.IsDefault);
@@ -69,5 +69,18 @@ public partial class ScrollList : UserControl
 
             scrollViewer.ScrollToVerticalOffset(firstIndex);
         }, DispatcherPriority.Loaded);
+    }
+
+    // The scroll bar thumb can move to an offset between two items.
+    // vatSys shows only full items, so move to the nearest item.
+    void List_ScrollChanged(object sender, ScrollChangedEventArgs e)
+    {
+        if (e.OriginalSource is not ScrollViewer scrollViewer)
+            return;
+
+        var offset = scrollViewer.VerticalOffset;
+        var itemOffset = Math.Round(offset);
+        if (itemOffset != offset)
+            scrollViewer.ScrollToVerticalOffset(itemOffset);
     }
 }

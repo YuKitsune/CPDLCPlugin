@@ -16,26 +16,35 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <StackPanel Width="80" Background="{toolbox:VatSysColour WindowBackground}">
-        <!-- ACID -->
-        <Border BorderBrush="{toolbox:VatSysColour GenericText}"
-                BorderThickness="2"
-                Height="{x:Static popups:ScrollList.ItemHeight}">
-            <TextBlock Text="{Binding Callsign}"
-                       Style="{StaticResource GenericTextStyle}"
-                       HorizontalAlignment="Center"
-                       VerticalAlignment="Center"/>
-        </Border>
+    <!-- The same frame as the vatSys popup windows -->
+    <Border Width="105"
+            BorderBrush="{toolbox:VatSysColour GenericText}"
+            BorderThickness="2"
+            Background="{toolbox:VatSysColour WindowBackground}">
+        <StackPanel>
+            <!-- ACID. vatSys shows a line below the title. -->
+            <Border BorderBrush="{toolbox:VatSysColour GenericText}"
+                    BorderThickness="0,0,0,2"
+                    Height="24">
+                <TextBlock Text="{Binding Callsign}"
+                           Style="{StaticResource GenericTextStyle}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"/>
+            </Border>
 
-        <popups:ScrollList Options="{Binding Options}" SelectCommand="{Binding SelectCommand}"/>
+            <popups:ScrollList Options="{Binding Options}" SelectCommand="{Binding SelectCommand}"/>
 
-        <!-- Unit. It is depressed when the speeds are in Mach. -->
-        <ToggleButton Content="{Binding UnitText}"
-                      IsChecked="{Binding IsMach}"
-                      Style="{StaticResource ToggleButtonBaseStyle}"
-                      Height="{x:Static popups:ScrollList.ItemHeight}"
-                      Margin="0"
-                      Padding="0"
-                      FocusVisualStyle="{x:Null}"/>
-    </StackPanel>
+            <!--
+                Unit. It is depressed when the speeds are in Mach.
+                It has the same height as the buttons below the list in the vatSys CFL menu.
+            -->
+            <ToggleButton Content="{Binding UnitText}"
+                          IsChecked="{Binding IsMach}"
+                          Style="{StaticResource ToggleButtonBaseStyle}"
+                          Height="28"
+                          Margin="0"
+                          Padding="0"
+                          FocusVisualStyle="{x:Null}"/>
+        </StackPanel>
+    </Border>
 </UserControl>

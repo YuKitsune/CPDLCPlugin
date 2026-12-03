@@ -372,7 +372,6 @@ class Build : FalloutBuild
             // TestContracts,
             // TestCore,
             TestPlugin)
-        .Requires(() => Configuration == Configuration.Release)
         .Executes(() =>
         {
             var dpiAwareFixScript = RootDirectory / "dpiawarefix.bat";
@@ -445,7 +444,6 @@ class Build : FalloutBuild
     Target PackageServer => _ => _
         .Description("Bundles the server into a zip archive.")
         .DependsOn(CompileServer)
-        .Requires(() => Configuration == Configuration.Release)
         .Executes(() =>
         {
             ServerPackageDirectory.CreateOrCleanDirectory();

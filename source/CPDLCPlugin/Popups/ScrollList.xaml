@@ -1,6 +1,8 @@
 ﻿<UserControl x:Class="CPDLCPlugin.Popups.ScrollList"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:toolbox="clr-namespace:vatSysToolbox;assembly=vatSysToolbox"
+             xmlns:controls="clr-namespace:vatSysToolbox.Controls;assembly=vatSysToolbox"
              xmlns:viewModels="clr-namespace:CPDLCPlugin.ViewModels"
              xmlns:popups="clr-namespace:CPDLCPlugin.Popups">
     <UserControl.Resources>
@@ -15,23 +17,42 @@
     <ItemsControl x:Name="List"
                   ItemsSource="{Binding Options, RelativeSource={RelativeSource AncestorType=popups:ScrollList}}"
                   Height="{x:Static popups:ScrollList.ListHeight}"
-                  VirtualizingPanel.IsVirtualizing="True"
-                  VirtualizingPanel.ScrollUnit="Item">
+                  ScrollViewer.ScrollChanged="List_ScrollChanged">
         <ItemsControl.Template>
             <ControlTemplate TargetType="ItemsControl">
-                <ScrollViewer x:Name="ListScrollViewer"
-                              Style="{StaticResource CustomScrollViewerStyle}"
-                              Padding="0"
-                              Focusable="False">
-                    <ItemsPresenter/>
-                </ScrollViewer>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!--
+                        The items are in a sunken bevel with padding, the same as in vatSys.
+                        The padding is outside of the scroll viewer, so it does not scroll with the items.
+                    -->
+                    <controls:BeveledBorder Grid.Column="0"
+                                            BevelType="Sunken"
+                                            BorderThickness="{x:Static controls:Bevel.BorderThickness}">
+                        <Border Background="{toolbox:VatSysColour WindowBackground}"
+                                Padding="{x:Static popups:ScrollList.ListPadding}">
+                            <!-- The items panel is the direct content of the scroll viewer, so the offset is a number of items -->
+                            <ScrollViewer x:Name="ListScrollViewer"
+                                          CanContentScroll="True"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          VerticalScrollBarVisibility="Hidden"
+                                          Focusable="False">
+                                <ItemsPresenter/>
+                            </ScrollViewer>
+                        </Border>
+                    </controls:BeveledBorder>
+
+                    <controls:CustomScrollBar Grid.Column="1"
+                                              Width="{x:Static popups:ScrollList.ScrollBarWidth}"
+                                              Margin="1,0,0,0"
+                                              ScrollViewer="{Binding ElementName=ListScrollViewer}"/>
+                </Grid>
             </ControlTemplate>
         </ItemsControl.Template>
-        <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate>
-                <VirtualizingStackPanel/>
-            </ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
             <DataTemplate DataType="{x:Type viewModels:ScrollListOption}">
                 <!-- The default option is depressed -->
