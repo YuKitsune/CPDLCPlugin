@@ -28,6 +28,7 @@ public static class AuthServiceCollectionExtensions
         services.AddScoped<IAdministratorRepository, AdministratorRepository>();
         services.AddScoped<IPluginTokenRepository, PluginTokenRepository>();
         services.AddSingleton<PluginAuthorizationCodes>();
+        services.AddSingleton<PluginConnections>();
 
         // Only the BuiltIn login uses passwords. The services are registered for both types, so that the
         // administrator handlers do not change with the type.

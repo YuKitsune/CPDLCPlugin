@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using CPDLC.Messages;
 using CPDLCServer.Contracts;
 using CPDLCServer.AcarsConnections.Stations;
@@ -22,6 +23,7 @@ public class ControllerHub(
     IControllerRepository controllerRepository,
     IDialogueRepository dialogueRepository,
     IAcarsStationRepository acarsConnectedCallsignsRepository,
+    PluginConnections pluginConnections,
     IUnitOfWorkMediator mediator,
     ILogger logger)
     : Hub
@@ -60,6 +62,10 @@ public class ControllerHub(
             user.GetCid()!);
 
         await controllerRepository.Add(controller, Context.GetHttpContext()?.RequestAborted ?? CancellationToken.None);
+
+        // The connection ends when its token is deleted
+        var tokenId = Guid.Parse(user.FindFirstValue(PluginTokenAuthenticationHandler.TokenIdClaimType)!);
+        pluginConnections.Add(tokenId, Context);
 
         _logger.Information(
             "Controller connected: {Callsign} ({Cid}). ConnectionId: {ConnectionId}",
@@ -284,6 +290,8 @@ public class ControllerHub(
 
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
+        pluginConnections.Remove(Context.ConnectionId);
+
         var controller = await controllerRepository.FindByConnectionId(Context.ConnectionId, CancellationToken.None);
         if (controller is not null)
         {

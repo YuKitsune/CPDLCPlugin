@@ -16,7 +16,7 @@ public class PluginTokenCommandHandlerTests
         var first = await AddToken("1234567");
         var second = await AddToken("1234567");
         var other = await AddToken("7654321");
-        var handler = new DeletePluginTokensCommandHandler(_repository, new TestUnitOfWork(), Logger.None);
+        var handler = new DeletePluginTokensCommandHandler(_repository, new PluginConnections(), new TestUnitOfWork(), Logger.None);
 
         // Act
         var count = await handler.Handle(new DeletePluginTokensCommand([first.Id, second.Id], "1111111"), CancellationToken.None);
@@ -33,7 +33,7 @@ public class PluginTokenCommandHandlerTests
     {
         // Arrange
         var token = await AddToken("1234567");
-        var handler = new DeletePluginTokensCommandHandler(_repository, new TestUnitOfWork(), Logger.None);
+        var handler = new DeletePluginTokensCommandHandler(_repository, new PluginConnections(), new TestUnitOfWork(), Logger.None);
 
         // Act
         var count = await handler.Handle(new DeletePluginTokensCommand([Guid.NewGuid(), token.Id], "1111111"), CancellationToken.None);

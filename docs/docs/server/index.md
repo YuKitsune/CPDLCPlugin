@@ -95,7 +95,7 @@ Behind a proxy that ends TLS, the server uses the `X-Forwarded-Proto` header, so
 
 The plugin must authenticate before it can connect to the server. In the SETUP window of the plugin, select **Authenticate**. The browser opens the server. With `VATSIM`, the user logs in with VATSIM. Then the user selects **Allow**, and the plugin gets a token. With `BuiltIn`, the plugin sends the CID from vatSys, and gets the token immediately. If vatSys has no CID, the user enters their CID, then selects **Allow**. The token is valid for 30 days. The plugin keeps it encrypted for the Windows account of the user.
 
-One CID can have many tokens, for example one on each computer. Administrators see the tokens in Configuration → Plugin tokens (`/configuration/tokens`): the CID, and when each token was made, last used and expires. The page never shows the token itself. Administrators can search by CID, and delete one or more tokens. When a token is deleted, the plugin that uses it must authenticate again.
+One CID can have many tokens, for example one on each computer. Administrators see the tokens in Configuration → Plugin tokens (`/configuration/tokens`): the CID, and when each token was made, last used and expires. The page never shows the token itself. Administrators can search by CID, and delete one or more tokens. When a token is deleted, the server ends the connection of the plugin that uses it immediately, and the plugin must authenticate again.
 
 ### Master Key
 

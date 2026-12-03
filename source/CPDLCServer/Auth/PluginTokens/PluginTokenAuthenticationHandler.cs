@@ -25,6 +25,9 @@ public class PluginTokenAuthenticationHandler(
     public const string PolicyName = "Plugin";
     public const string ExpiresClaimType = "plugin_token_expires";
 
+    // The hub uses the ID of the token to end the connection when the token is deleted
+    public const string TokenIdClaimType = "plugin_token_id";
+
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
         var token = ReadToken();
@@ -44,6 +47,7 @@ public class PluginTokenAuthenticationHandler(
 
         var identity = CurrentUser.CreateIdentity(pluginToken.Cid, AuthenticationScheme);
         identity.AddClaim(new Claim(ExpiresClaimType, pluginToken.Expires.ToString("O")));
+        identity.AddClaim(new Claim(TokenIdClaimType, pluginToken.Id.ToString()));
 
         return AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), AuthenticationScheme));
     }
