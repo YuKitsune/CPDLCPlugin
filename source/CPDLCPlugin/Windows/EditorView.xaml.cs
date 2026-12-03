@@ -259,7 +259,9 @@ public partial class EditorView : UserControl, IRecipient<DisconnectedNotificati
         e.Handled = true;
     }
 
-    void TemplatePartTextBox_LostFocus(object sender, RoutedEventArgs e)
+    // Use the keyboard focus, and not the logical focus. A middle-click releases the cursor and clears only the
+    // keyboard focus (see CursorCapture), and the text box keeps the logical focus.
+    void TemplatePartTextBox_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: UplinkMessageTemplateElementComponentViewModel templatePart } ||
             DataContext is not EditorViewModel viewModel)

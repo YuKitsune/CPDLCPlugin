@@ -365,8 +365,13 @@
                                 </Border.Style>
 
                                 <!-- Message Element Parts -->
+                                <!--
+                                    Not focusable: when the focused button or text box of a part is hidden, WPF moves
+                                    the keyboard focus to the nearest focusable parent, and shows a focus rectangle.
+                                -->
                                 <ItemsControl
                                     ItemsSource="{Binding Parts}"
+                                    Focusable="False"
                                     VerticalAlignment="Center"
                                     Margin="8,2,0,2">
                                     <ItemsControl.ItemsPanel>
@@ -415,7 +420,7 @@
                                                     PreviewKeyDown="TemplatePartTextBox_PreviewKeyDown"
                                                     PreviewTextInput="TemplatePartTextBox_PreviewTextInput"
                                                     DataObject.Pasting="TemplatePartTextBox_Pasting"
-                                                    LostFocus="TemplatePartTextBox_LostFocus"
+                                                    LostKeyboardFocus="TemplatePartTextBox_LostKeyboardFocus"
                                                     PreviewMouseRightButtonUp="TemplatePartTextBox_PreviewMouseRightButtonUp"
                                                     toolboxControls:CursorCapture.IsEnabled="True"
                                                     MaxLength="{Binding MaxLength}"
