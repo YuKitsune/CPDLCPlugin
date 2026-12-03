@@ -11,16 +11,17 @@ public static class WebServiceCollectionExtensions
         {
             options.RootDirectory = "/Web/Pages";
 
-            // With VATSIM Connect, any VATSIM user that is logged in can open the pages.
-            // With the BuiltIn login, the pages need no login. Only the administrators log in.
-            if (authOptions.IsVatsim)
-            {
-                options.Conventions.AuthorizeFolder("/");
-                options.Conventions.AllowAnonymousToPage("/Account/Login");
-                options.Conventions.AllowAnonymousToPage("/Account/Logout");
-                options.Conventions.AllowAnonymousToPage("/Setup/Index");
-                options.Conventions.AllowAnonymousToPage("/Privacy");
-            }
+            // All pages need a login. With VATSIM Connect, any VATSIM user can log in.
+            // With the BuiltIn login, only the administrators log in.
+            options.Conventions.AuthorizeFolder("/");
+            options.Conventions.AllowAnonymousToPage("/Account/Login");
+            options.Conventions.AllowAnonymousToPage("/Account/Logout");
+            options.Conventions.AllowAnonymousToPage("/Setup/Index");
+            options.Conventions.AllowAnonymousToPage("/Privacy");
+
+            // With the BuiltIn login, controllers do not log in, so the plugin login needs no login
+            if (authOptions.IsBuiltIn)
+                options.Conventions.AllowAnonymousToPage("/Plugin/Authorize");
 
             // Only an administrator can open the Configuration area and change their password
             options.Conventions.AuthorizeFolder("/Configuration", AdministratorRequirement.PolicyName);

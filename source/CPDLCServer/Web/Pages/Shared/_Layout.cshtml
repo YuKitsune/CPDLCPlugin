@@ -67,7 +67,7 @@
                 </nav>
 
                 <div class="border-top pt-3 mt-3 small">
-                    @* With the BuiltIn login, the pages need no login, and only the administrators log in *@
+                    @* With the BuiltIn login, only the administrators log in *@
                     @if (User.Identity?.IsAuthenticated == true)
                     {
                         <div class="fw-semibold mb-2">CID @User.GetCid()</div>

@@ -61,13 +61,13 @@ Set the `AuthType` environment variable to `BuiltIn` or `VATSIM`. If it is not s
 
 | | `BuiltIn` | `VATSIM` |
 |---|---|---|
-| CPDLC and ADS-C pages | No login | Log in with VATSIM |
+| CPDLC and ADS-C pages | Administrators only | Log in with VATSIM |
 | Administrators | Log in with their CID and a password | Log in with VATSIM |
 | Plugin | The plugin sends the CID from vatSys. The server does not check it. | The controller logs in with VATSIM |
 
 ### BuiltIn
 
-Only administrators log in, with their CID and a password of 12 characters or more. An administrator adds the other administrators, and gives them their first password, in Configuration → Administrators. Each administrator can change their password (Change password, at the bottom of the sidebar).
+Only administrators log in, with their CID and a password of 12 characters or more. All pages, except the login, setup and privacy pages, need a login, so only administrators can open them. An administrator adds the other administrators, and gives them their first password, in Configuration → Administrators. Each administrator can change their password (Change password, at the bottom of the sidebar).
 
 After 5 failed logins from one IP address, the login is locked for that IP address for 15 minutes.
 
