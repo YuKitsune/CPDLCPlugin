@@ -439,70 +439,77 @@ public class HoppieAcarsConnection : IAcarsConnection
 
     async Task ParseAndPublishDownlinkMessages(string responseText, CancellationToken cancellationToken)
     {
-        try
+        if (responseText.StartsWith("ok", StringComparison.OrdinalIgnoreCase))
         {
-            if (responseText.StartsWith("ok", StringComparison.OrdinalIgnoreCase))
+            responseText = responseText[2..].TrimStart();
+        }
+
+        if (string.IsNullOrWhiteSpace(responseText))
+            return;
+
+        if (responseText.StartsWith("error", StringComparison.OrdinalIgnoreCase))
+        {
+            _logger.Warning("Hoppie server error: {Error}", responseText);
+            return;
+        }
+
+        var messages = ExtractMessages(responseText);
+
+        _logger.Verbose("Extracted {Count} messages", messages.Count);
+
+        // Hoppie deletes the messages when they are polled. A message that cannot be parsed must not stop the other
+        // messages, because they cannot be polled again.
+        foreach (var messageText in messages)
+        {
+            try
             {
-                responseText = responseText[2..].TrimStart();
+                await ParseAndPublishMessage(messageText, cancellationToken);
             }
-
-            if (string.IsNullOrWhiteSpace(responseText))
-                return;
-
-            if (responseText.StartsWith("error", StringComparison.OrdinalIgnoreCase))
+            catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
             {
-                _logger.Warning("Hoppie server error: {Error}", responseText);
-                return;
-            }
-
-            var messages = ExtractMessages(responseText);
-
-            _logger.Verbose("Extracted {Count} messages", messages.Count);
-
-            foreach (var messageText in messages)
-            {
-                _logger.Verbose("Extracted: {Message}", messageText);
-                var (from, type, packet) = ParseMessage(messageText);
-
-                switch (type.ToLowerInvariant())
-                {
-                    case "cpdlc":
-                        var controlMessage = ParseControlMessage(from, packet);
-                        if (controlMessage is not null)
-                        {
-                            _logger.Information("Received {ControlMessage} from {From}", controlMessage.GetType().Name, from);
-                            _controlMessageChannel.Writer.TryWrite(controlMessage);
-                            break;
-                        }
-
-                        var downlink = ParseCpdlcDownlink(from, packet);
-                        _logger.Information("Received {MessageType} from {From}", type, from);
-                        _messageChannel.Writer.TryWrite(downlink);
-
-                        await SendQueuedLogoff(downlink, cancellationToken);
-                        break;
-
-                    case "ads-c":
-                        // Log the packet before it is parsed, so that packets that cannot be parsed are also in the log
-                        await LogAdscPacket(from, AdscMessageDirection.Downlink, packet, cancellationToken);
-
-                        var adscMessage = ParseAdscDownlink(from, packet);
-                        if (adscMessage is null)
-                            break;
-
-                        _logger.Information("Received {MessageType} from {From}", type, from);
-                        _adscMessageChannel.Writer.TryWrite(adscMessage);
-                        break;
-
-                    default:
-                        _logger.Information("Unsupported message type: {Type}", type);
-                        break;
-                }
+                _logger.Error(ex, "Failed to parse the message {Message}", messageText);
             }
         }
-        catch (Exception ex)
+    }
+
+    async Task ParseAndPublishMessage(string messageText, CancellationToken cancellationToken)
+    {
+        _logger.Verbose("Extracted: {Message}", messageText);
+        var (from, type, packet) = ParseMessage(messageText);
+
+        switch (type.ToLowerInvariant())
         {
-            throw new MessageParseException("Failed to parse downlink messages", ex);
+            case "cpdlc":
+                var controlMessage = ParseControlMessage(from, packet);
+                if (controlMessage is not null)
+                {
+                    _logger.Information("Received {ControlMessage} from {From}", controlMessage.GetType().Name, from);
+                    _controlMessageChannel.Writer.TryWrite(controlMessage);
+                    break;
+                }
+
+                var downlink = ParseCpdlcDownlink(from, packet);
+                _logger.Information("Received {MessageType} from {From}", type, from);
+                _messageChannel.Writer.TryWrite(downlink);
+
+                await SendQueuedLogoff(downlink, cancellationToken);
+                break;
+
+            case "ads-c":
+                // Log the packet before it is parsed, so that packets that cannot be parsed are also in the log
+                await LogAdscPacket(from, AdscMessageDirection.Downlink, packet, cancellationToken);
+
+                var adscMessage = ParseAdscDownlink(from, packet);
+                if (adscMessage is null)
+                    break;
+
+                _logger.Information("Received {MessageType} from {From}", type, from);
+                _adscMessageChannel.Writer.TryWrite(adscMessage);
+                break;
+
+            default:
+                _logger.Information("Unsupported message type: {Type}", type);
+                break;
         }
     }
 
