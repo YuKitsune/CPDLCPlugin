@@ -27,7 +27,7 @@ You must set the `MasterKey` and `AuthType` environment variables before you dep
 Make a key with `openssl rand -base64 32`, and keep a copy in a safe place. See [Authentication](#authentication) for the two types.
 :::
 
-After deployment, open `/setup` on the server, and enter the first administrator and the operator details (see [Setup](#setup)). Then log in, and add your ACARS connection in Configuration → ACARS connections (`/configuration/acars`).
+After deployment, open the setup URL from the server log, and enter the first administrator and the operator details (see [Setup](#setup)). Then log in, and add your ACARS connection in Configuration → ACARS connections (`/configuration/acars`).
 
 ## Prerequisites
 
@@ -41,6 +41,8 @@ Before running the CPDLC Server, ensure you have:
 
 When the server starts for the first time, it is not set up. All the pages of the dashboard redirect to the setup page (`/setup`).
 
+The setup page needs a token. When the server starts and is not set up, it writes the setup URL with the token to its log. Open that URL to do the setup. The server makes a new token each time that it starts.
+
 On the setup page, enter:
 
 - The VATSIM CID of the first administrator. With `AuthType=BuiltIn`, also enter the password of the administrator.
@@ -51,11 +53,7 @@ The privacy policy shows the operator name and the privacy contact. You can chan
 
 After the setup, the setup page does not exist. The administrator logs in, and can add more administrators in Configuration → Administrators.
 
-:::warning
-With `AuthType=VATSIM`, the setup page needs no login. The first person who opens it chooses the administrator. Do the setup immediately after the first start.
-
-With `AuthType=BuiltIn`, the setup page needs a token. When the server starts and is not set up, it writes the setup URL with the token to its log. The server makes a new token each time that it starts.
-:::
+With `AuthType=VATSIM`, the administrator logs in with the VATSIM account of the CID from the setup.
 
 ## Authentication
 

@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace CPDLCServer.Web.Pages.Setup;
 
 // The setup adds the first administrator and the operator details. After the setup, the page does not exist.
-// With the BuiltIn login, the page needs the token from the server log.
+// The page needs the token from the server log.
 public class IndexModel : PageModel
 {
     private readonly SetupState _setupState;
@@ -31,14 +31,14 @@ public class IndexModel : PageModel
 
     public AuthOptions AuthOptions { get; }
 
-    // The token from the setup URL in the server log. Only for the BuiltIn login.
+    // The token from the setup URL in the server log
     [BindProperty(SupportsGet = true)]
     public string? Token { get; set; }
 
     [BindProperty]
     public SetupInput Input { get; set; } = new();
 
-    public bool IsTokenValid => AuthOptions.IsVatsim || _setupState.IsValidSetupToken(Token);
+    public bool IsTokenValid => _setupState.IsValidSetupToken(Token);
 
     public IActionResult OnGet()
     {

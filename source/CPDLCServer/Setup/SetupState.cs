@@ -9,7 +9,7 @@ public class SetupState(IServiceScopeFactory serviceScopeFactory)
 {
     volatile bool _isConfigured;
 
-    // With the BuiltIn login, only a person who can read the server log has this token, so only that person can add
+    // Only a person who can read the server log has this token, so only that person can add
     // the first administrator. The server makes a new token each time that it starts.
     public string SetupToken { get; } = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant();
 

@@ -64,11 +64,8 @@ var setupState = app.Services.GetRequiredService<SetupState>();
 await setupState.Load(CancellationToken.None);
 if (!setupState.IsConfigured)
 {
-    // With the BuiltIn login, the setup URL contains a token, so that only a person who can read the log can do the setup
-    if (authOptions.IsBuiltIn)
-        app.Lifetime.ApplicationStarted.Register(() => TryLogSetupUrl(app, setupState));
-    else
-        Log.Warning("The server is not set up. Open /setup on this server to set it up");
+    // The setup URL contains a token, so that only a person who can read the log can do the setup
+    app.Lifetime.ApplicationStarted.Register(() => TryLogSetupUrl(app, setupState));
 }
 
 // Behind a proxy that ends TLS, the request comes with http. VATSIM Connect needs the https redirect URL, so use the
