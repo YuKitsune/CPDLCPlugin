@@ -34,12 +34,12 @@ public class DialogueChangedNotificationHandler(
             return;
         }
 
-        // Convert to DTO and broadcast
+        // Convert to DTO now, and broadcast only after the changes are saved
         var dialogueDto = DialogueConverter.ToDto(dialogue);
 
-        await hubContext.Clients
+        unitOfWork.AfterCommit(ct => hubContext.Clients
             .Clients(controllers.Select(c => c.ConnectionId))
-            .SendAsync("DialogueChanged", dialogueDto, cancellationToken);
+            .SendAsync("DialogueChanged", dialogueDto, ct));
 
         logger.Information(
             "Notified {ControllerCount} controller(s) about dialogue {DialogueId} change for {Callsign}",
