@@ -808,13 +808,14 @@ public partial class EditorViewModel : ObservableObject, IRecipient<DialogueChan
 
     public LevelPopupViewModel CreateLevelPopupViewModel(UplinkMessageTemplateElementComponentViewModel templatePart, Action close)
     {
-        return new LevelPopupViewModel(templatePart, Callsign, close);
+        var clearedLevel = _flightDataProvider.Find(Callsign)?.ClearedLevel;
+        return new LevelPopupViewModel(templatePart, Callsign, clearedLevel, close);
     }
 
     public SpeedPopupViewModel CreateSpeedPopupViewModel(UplinkMessageTemplateElementComponentViewModel templatePart, Action close)
     {
-        var clearedLevel = _flightDataProvider.Find(Callsign)?.ClearedLevel;
-        return new SpeedPopupViewModel(templatePart, Callsign, clearedLevel, close);
+        var flightData = _flightDataProvider.Find(Callsign);
+        return new SpeedPopupViewModel(templatePart, Callsign, flightData?.ClearedLevel, flightData?.TrueAirspeed, close);
     }
 
     UplinkMessageTemplateViewModel ResolveMessageReference(UplinkMessageReference reference)

@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:toolbox="clr-namespace:vatSysToolbox;assembly=vatSysToolbox"
+             xmlns:local="clr-namespace:CPDLCPlugin"
              xmlns:viewModels="clr-namespace:CPDLCPlugin.ViewModels"
              xmlns:popups="clr-namespace:CPDLCPlugin.Popups"
              d:DataContext="{d:DesignInstance Type=viewModels:SpeedPopupViewModel}"
@@ -42,6 +43,7 @@
                           IsChecked="{Binding IsMach}"
                           Style="{StaticResource ToggleButtonBaseStyle}"
                           Height="28"
+                          FontSize="{x:Static local:Theme.MenuButtonFontSize}"
                           Margin="0"
                           Padding="0"
                           FocusVisualStyle="{x:Null}"/>

@@ -6,6 +6,7 @@ namespace CPDLCPlugin;
 // The flight data of an aircraft, from its FDR. The view models use it, so that they do not use the vatSys types.
 // The levels are in feet. A level is null if the FDR has no value for it, and the cleared level is null for a block level.
 // The assigned SSR code has four octal digits, for example "4021". It is null if no code is assigned.
+// The true airspeed is the TAS in the flight plan, in knots. It is null if the flight plan has no TAS.
 public record FlightData(
     string Callsign,
     string AircraftType,
@@ -14,6 +15,7 @@ public record FlightData(
     string? AssignedSsrCode,
     int? RequestedLevel,
     int? ClearedLevel,
+    int? TrueAirspeed,
     string[] NextWaypoints);
 
 public interface IFlightDataProvider
@@ -39,6 +41,7 @@ public class VatSysFlightDataProvider : IFlightDataProvider
             // The special values (no level, 000 and VSA) are not levels
             fdr.RFL > FDP2.FDR.LEVEL_VSA ? fdr.RFL : null,
             fdr.TryGetClearedLevel(out var clearedLevel) ? clearedLevel : null,
+            fdr.TAS > 0 ? fdr.TAS : null,
             fdr.GetNextWaypoints());
     }
 }

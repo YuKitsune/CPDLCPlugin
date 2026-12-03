@@ -7,7 +7,8 @@ using CPDLC.Messages;
 namespace CPDLCPlugin.ViewModels;
 
 // The speeds in the speed popup, in knots or in Mach, with the highest speed at the top.
-// The default speed comes from the value of the parameter. The cleared level converts it to the other unit.
+// The default speed comes from the value of the parameter. If the parameter has no speed, it comes from the TAS in the
+// flight plan. The cleared level converts it to the other unit.
 public partial class SpeedPopupViewModel : ObservableObject
 {
     const int MaximumKnots = 9990;
@@ -41,14 +42,20 @@ public partial class SpeedPopupViewModel : ObservableObject
 #if DEBUG
     // For testing in the designer
     public SpeedPopupViewModel()
-        : this(new UplinkMessageTemplateElementComponentViewModel("[speed]", ParameterType.Speed, []) { Value = "280" }, "QFA1", 35000, () => { })
+        : this(new UplinkMessageTemplateElementComponentViewModel("[speed]", ParameterType.Speed, []) { Value = "280" }, "QFA1", 35000, 450, () => { })
     {
     }
 #endif
 
     // clearedLevel is in feet. It is null if the aircraft has no cleared level.
+    // trueAirspeed is in knots. It is null if the flight plan has no TAS.
     // close closes the popup after the controller selects a speed.
-    public SpeedPopupViewModel(UplinkMessageTemplateElementComponentViewModel templatePart, string callsign, int? clearedLevel, Action close)
+    public SpeedPopupViewModel(
+        UplinkMessageTemplateElementComponentViewModel templatePart,
+        string callsign,
+        int? clearedLevel,
+        int? trueAirspeed,
+        Action close)
     {
         _templatePart = templatePart;
         _clearedLevel = clearedLevel;
@@ -59,6 +66,11 @@ public partial class SpeedPopupViewModel : ObservableObject
         {
             _defaultSpeed = speed;
             _defaultIsMach = speedIsMach;
+        }
+        else if (trueAirspeed is not null)
+        {
+            _defaultSpeed = trueAirspeed;
+            _defaultIsMach = false;
         }
 
         IsMach = _defaultSpeed is not null && _defaultIsMach;

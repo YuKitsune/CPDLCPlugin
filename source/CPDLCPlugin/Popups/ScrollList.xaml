@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:toolbox="clr-namespace:vatSysToolbox;assembly=vatSysToolbox"
              xmlns:controls="clr-namespace:vatSysToolbox.Controls;assembly=vatSysToolbox"
+             xmlns:local="clr-namespace:CPDLCPlugin"
              xmlns:viewModels="clr-namespace:CPDLCPlugin.ViewModels"
              xmlns:popups="clr-namespace:CPDLCPlugin.Popups">
     <UserControl.Resources>
@@ -60,6 +61,7 @@
                               IsChecked="{Binding IsDefault, Mode=OneWay}"
                               Style="{StaticResource ToggleButtonBaseStyle}"
                               Height="{x:Static popups:ScrollList.ItemHeight}"
+                              FontSize="{x:Static local:Theme.MenuListFontSize}"
                               Margin="0"
                               Padding="0"
                               FocusVisualStyle="{x:Null}"

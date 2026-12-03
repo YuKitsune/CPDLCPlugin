@@ -25,6 +25,11 @@
 
             <Style TargetType="Button" BasedOn="{StaticResource ButtonBaseStyle}"/>
 
+            <!-- vatSys does not show a focus rectangle on a row that the controller clicks -->
+            <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            </Style>
+
             <Style x:Key="DownlinkMessageBackground" TargetType="Border">
                 <Setter Property="Background" Value="{toolbox:VatSysColour InteractiveText}"/>
                 <Style.Triggers>
@@ -145,6 +150,7 @@
             x:Name="DownlinkMessagesListBox"
             Grid.Row="0"
             Margin="8"
+            FocusVisualStyle="{x:Null}"
             ItemsSource="{Binding DownlinkMessages}"
             SelectedItem="{Binding SelectedDownlinkMessage}">
             <ListBox.ItemTemplate>
@@ -250,6 +256,7 @@
         <ScrollViewer
             Grid.Row="2"
             Margin="8"
+            FocusVisualStyle="{x:Null}"
             Style="{StaticResource CustomScrollViewerStyle}">
             <ItemsControl ItemsSource="{Binding SelectedMessageCategoryElements}">
                 <ItemsControl.ItemTemplate>
@@ -409,6 +416,8 @@
                                                     PreviewTextInput="TemplatePartTextBox_PreviewTextInput"
                                                     DataObject.Pasting="TemplatePartTextBox_Pasting"
                                                     LostFocus="TemplatePartTextBox_LostFocus"
+                                                    PreviewMouseRightButtonUp="TemplatePartTextBox_PreviewMouseRightButtonUp"
+                                                    toolboxControls:CursorCapture.IsEnabled="True"
                                                     MaxLength="{Binding MaxLength}"
                                                     CharacterCasing="Upper"
                                                     MinWidth="60"
@@ -451,21 +460,27 @@
         <Popup x:Name="FixedValuesPopupHost"
                Placement="Bottom"
                StaysOpen="False"
-               AllowsTransparency="True">
+               AllowsTransparency="True"
+               PreviewMouseDown="ParameterPopup_PreviewMouseDown"
+               Closed="ParameterPopup_Closed">
             <popups:FixedValuesPopup x:Name="FixedValuesPopup"/>
         </Popup>
 
         <Popup x:Name="LevelPopupHost"
                Placement="Bottom"
                StaysOpen="False"
-               AllowsTransparency="True">
+               AllowsTransparency="True"
+               PreviewMouseDown="ParameterPopup_PreviewMouseDown"
+               Closed="ParameterPopup_Closed">
             <popups:LevelPopup x:Name="LevelPopup"/>
         </Popup>
 
         <Popup x:Name="SpeedPopupHost"
                Placement="Bottom"
                StaysOpen="False"
-               AllowsTransparency="True">
+               AllowsTransparency="True"
+               PreviewMouseDown="ParameterPopup_PreviewMouseDown"
+               Closed="ParameterPopup_Closed">
             <popups:SpeedPopup x:Name="SpeedPopup"/>
         </Popup>
     </Grid>

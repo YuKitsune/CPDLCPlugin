@@ -2,6 +2,7 @@
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Threading;
 using CommunityToolkit.Mvvm.Messaging;
 using CPDLC.Messages;
 using CPDLCPlugin.Messages;
@@ -14,6 +15,10 @@ namespace CPDLCPlugin.Windows;
 public partial class EditorView : UserControl, IRecipient<DisconnectedNotification>
 {
     readonly IWindowHandle _windowHandle;
+
+    // The button that opened the parameter popup that closed last.
+    // It is null after the mouse input that closed the popup is complete.
+    UIElement? _closedPopupTarget;
 
     public EditorView(EditorViewModel viewModel, IWindowHandle windowHandle)
     {
@@ -92,6 +97,23 @@ public partial class EditorView : UserControl, IRecipient<DisconnectedNotificati
 
         switch (e.ChangedButton)
         {
+            // Left click on the button that opened the popup: Close the popup, and do not open it again.
+            // The popup can close before the button gets the click, so also look at the popup that closed last.
+            // A handled mouse down does not press the button, so there is no Click event.
+            case MouseButton.Left:
+                foreach (var popup in new[] { FixedValuesPopupHost, LevelPopupHost, SpeedPopupHost })
+                {
+                    if (popup.IsOpen && popup.PlacementTarget == element)
+                    {
+                        popup.IsOpen = false;
+                        e.Handled = true;
+                    }
+                }
+
+                if (_closedPopupTarget == element)
+                    e.Handled = true;
+                break;
+
             // Middle click: Clear the value
             case MouseButton.Middle:
                 templatePart.Value = null;
@@ -144,6 +166,29 @@ public partial class EditorView : UserControl, IRecipient<DisconnectedNotificati
     {
         popup.PlacementTarget = placementTarget;
         popup.IsOpen = true;
+    }
+
+    // Middle click: Close the popup
+    void ParameterPopup_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton != MouseButton.Middle || sender is not Popup popup)
+            return;
+
+        popup.IsOpen = false;
+        e.Handled = true;
+    }
+
+    // A click outside the popup closes the popup, and then the clicked element gets the same click.
+    // Keep the button that opened the popup until the input is complete. Then a click on that button closes the popup,
+    // and does not open it again. The Background priority is lower than the input priority, so the input is complete
+    // before the dispatcher clears the button.
+    void ParameterPopup_Closed(object? sender, EventArgs e)
+    {
+        if (sender is not Popup popup)
+            return;
+
+        _closedPopupTarget = popup.PlacementTarget;
+        Dispatcher.BeginInvoke(new Action(() => _closedPopupTarget = null), DispatcherPriority.Background);
     }
 
     void TemplatePartTextBox_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
@@ -205,6 +250,13 @@ public partial class EditorView : UserControl, IRecipient<DisconnectedNotificati
         if (e.DataObject.GetData(typeof(string)) is not string text ||
             !text.All(c => ParameterInputRules.IsAllowedCharacter(templatePart.ParameterType, c)))
             e.CancelCommand();
+    }
+
+    // Right-click starts the manual text entry, and the text box opens below the mouse cursor.
+    // Do not show the context menu of the text box when the controller releases the mouse button.
+    void TemplatePartTextBox_PreviewMouseRightButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        e.Handled = true;
     }
 
     void TemplatePartTextBox_LostFocus(object sender, RoutedEventArgs e)
