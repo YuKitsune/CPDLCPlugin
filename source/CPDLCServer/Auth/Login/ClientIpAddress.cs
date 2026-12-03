@@ -3,31 +3,25 @@ using System.Net;
 namespace CPDLCServer.Auth.Login;
 
 /// <summary>
-/// Gives the IP address of the client.
-/// Behind a proxy, the connection comes from the proxy, so the IP address of the client comes from a header that the proxy adds.
-/// A client can also send these headers. Thus a client that connects without the proxy can choose its IP address.
+/// Gives the IP address of the client, for the login lockout and the rate limit.
+/// Behind a proxy, the connection comes from the proxy, so the IP address of the client comes from a header that the
+/// proxy adds. A client can also send this header, so the server reads it only when the ClientIpHeader setting names
+/// it. Set ClientIpHeader only when all requests come through the proxy.
+/// Without ClientIpHeader, the server uses the address of the connection.
 /// </summary>
-public static class ClientIpAddress
+public class ClientIpAddress(string? trustedHeader)
 {
-    // The first header that contains a valid IP address is used
-    static readonly string[] Headers =
-    [
-        "do-connecting-ip",  // DigitalOcean App Platform
-        "cf-connecting-ip",  // Cloudflare
-        "true-client-ip",    // Akamai, Cloudflare Enterprise
-        "x-real-ip",         // nginx
-        "x-forwarded-for"    // Most proxies. The first address is the client.
-    ];
+    public const string ConfigurationKey = "ClientIpHeader";
 
-    public static string Get(HttpContext httpContext)
+    public string Get(HttpContext httpContext)
     {
-        foreach (var header in Headers)
+        if (!string.IsNullOrWhiteSpace(trustedHeader) &&
+            httpContext.Request.Headers.TryGetValue(trustedHeader, out var stringValues))
         {
-            if (!httpContext.Request.Headers.TryGetValue(header, out var stringValues))
-                continue;
-
-            var firstAddress = stringValues.ToString().Split(',')[0].Trim();
-            if (IPAddress.TryParse(firstAddress, out var address))
+            // A proxy adds the address that it received the request from at the end of the list.
+            // The addresses before it can come from the client, so use the last address.
+            var lastAddress = stringValues.ToString().Split(',')[^1].Trim();
+            if (IPAddress.TryParse(lastAddress, out var address))
                 return address.ToString();
         }
 

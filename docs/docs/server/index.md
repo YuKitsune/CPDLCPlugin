@@ -73,6 +73,8 @@ After 5 failed logins from one IP address, the login is locked for that IP addre
 
 The login page and the plugin authorize page accept 10 posts, or requests with a CID, a minute from each IP address, together.
 
+Behind a proxy, all requests come from the address of the proxy. Set `ClientIpHeader` to the header in which the proxy sends the address of the client, for example `do-connecting-ip` on DigitalOcean App Platform, `cf-connecting-ip` on Cloudflare, or `x-forwarded-for`. If the header has a list of addresses, the server uses the last address. A client can send this header too, so set `ClientIpHeader` only when all requests come through the proxy. Without `ClientIpHeader`, the server uses the address of the connection.
+
 :::warning
 With `BuiltIn`, the server does not check the CID of the plugin. A controller can use any CID. Use `BuiltIn` only when you trust the users of the server.
 :::
@@ -122,6 +124,9 @@ AuthType=VATSIM
 # VATSIM Connect (required when AuthType=VATSIM)
 VatsimConnect__ClientId=your-client-id
 VatsimConnect__ClientSecret=your-client-secret
+
+# Behind a proxy: the header that contains the IP address of the client (default: none)
+# ClientIpHeader=x-forwarded-for
 
 # Data Directory
 # The directory of the SQLite database (cpdlc.db) (default: /data)

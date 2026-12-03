@@ -13,7 +13,7 @@ namespace CPDLCServer.Web.Pages.Account;
 
 // With VATSIM Connect, the user logs in with VATSIM. With the BuiltIn login, an administrator logs in with a password.
 [EnableRateLimiting(PasswordRateLimit.PolicyName)]
-public class LoginModel(AuthOptions authOptions, IUnitOfWorkMediator mediator) : PageModel
+public class LoginModel(AuthOptions authOptions, IUnitOfWorkMediator mediator, ClientIpAddress clientIpAddress) : PageModel
 {
     public AuthOptions AuthOptions { get; } = authOptions;
 
@@ -47,7 +47,7 @@ public class LoginModel(AuthOptions authOptions, IUnitOfWorkMediator mediator) :
             return Page();
 
         var result = await mediator.Send(
-            new LoginCommand(Input.Cid, Input.Password, ClientIpAddress.Get(HttpContext)),
+            new LoginCommand(Input.Cid, Input.Password, clientIpAddress.Get(HttpContext)),
             cancellationToken);
         if (result is null)
         {

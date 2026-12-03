@@ -33,6 +33,7 @@ public static class AuthServiceCollectionExtensions
         // administrator handlers do not change with the type.
         services.AddSingleton<IPasswordHasher<Administrator>, PasswordHasher<Administrator>>();
         services.AddSingleton<LoginLockout>();
+        services.AddSingleton(new ClientIpAddress(configuration[ClientIpAddress.ConfigurationKey]));
         services.AddRateLimiter(PasswordRateLimit.Configure);
 
         // Keep the keys of the login cookies only in memory, so that no key is on the disk.

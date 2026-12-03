@@ -30,7 +30,7 @@ public static class PasswordRateLimit
             if (!HttpMethods.IsPost(httpContext.Request.Method) && !httpContext.Request.Query.ContainsKey("cid"))
                 return RateLimitPartition.GetNoLimiter(string.Empty);
 
-            var address = ClientIpAddress.Get(httpContext);
+            var address = httpContext.RequestServices.GetRequiredService<ClientIpAddress>().Get(httpContext);
             return RateLimitPartition.GetFixedWindowLimiter(address, _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = PermitLimit,

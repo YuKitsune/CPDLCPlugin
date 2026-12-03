@@ -23,6 +23,11 @@ spec:
         - key: DatabaseConnectionString
           scope: RUN_TIME
           value: ${db.DATABASE_URL}
+
+        # App Platform sends the IP address of the client in this header
+        - key: ClientIpHeader
+          scope: RUN_TIME
+          value: do-connecting-ip
         
         # You must set the master key before you deploy. Without it, the server does not start.
         # Make a key with: openssl rand -base64 32
