@@ -387,7 +387,7 @@
 
                                         <!-- Template for Template Parts -->
                                         <DataTemplate DataType="{x:Type viewModels:UplinkMessageTemplateElementComponentViewModel}">
-                                            <Grid>
+                                            <Grid PreviewMouseDown="TemplatePart_PreviewMouseDown">
                                                 <!-- Button shown when not editing -->
                                                 <Button Style="{StaticResource TemplateButton}"
                                                         PreviewMouseDown="TemplatePartButton_MouseDown"

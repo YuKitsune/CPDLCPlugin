@@ -191,6 +191,24 @@ public partial class EditorView : UserControl, IRecipient<DisconnectedNotificati
         Dispatcher.BeginInvoke(new Action(() => _closedPopupTarget = null), DispatcherPriority.Background);
     }
 
+    // Middle click on the text box: Cancel the manual entry, and restore the value.
+    // This handler is on the parent of the text box. The event tunnels, so this handler runs before the CursorCapture
+    // handler of the text box. That handler removes the focus, and the focus change submits the value.
+    void TemplatePart_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton != MouseButton.Middle ||
+            sender is not FrameworkElement { DataContext: UplinkMessageTemplateElementComponentViewModel templatePart } ||
+            !templatePart.IsEditing ||
+            DataContext is not EditorViewModel viewModel)
+            return;
+
+        viewModel.CancelEditingTemplatePartCommand.Execute(templatePart);
+        e.Handled = true;
+
+        // The CursorCapture handler does not run, so remove the focus here. Then CursorCapture releases the cursor.
+        Keyboard.ClearFocus();
+    }
+
     void TemplatePartTextBox_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
         if (sender is not TextBox textBox)

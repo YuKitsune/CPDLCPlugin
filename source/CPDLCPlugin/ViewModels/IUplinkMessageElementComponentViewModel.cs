@@ -27,6 +27,9 @@ public partial class UplinkMessageTemplateElementComponentViewModel : Observable
     [ObservableProperty]
     bool isEditing;
 
+    // The value before the manual entry started. Cancelling the manual entry restores it.
+    string? _valueBeforeEditing;
+
     public ParameterType ParameterType { get; }
 
     public int MaxLength => ParameterInputRules.MaxLength(ParameterType);
@@ -42,6 +45,19 @@ public partial class UplinkMessageTemplateElementComponentViewModel : Observable
         ParameterType = parameterType;
         FixedValues = fixedValues;
         Value = string.Empty;
+        IsEditing = false;
+    }
+
+    partial void OnIsEditingChanged(bool value)
+    {
+        if (value)
+            _valueBeforeEditing = Value;
+    }
+
+    // Stops the manual entry, and restores the value from before the manual entry
+    public void CancelEditing()
+    {
+        Value = _valueBeforeEditing;
         IsEditing = false;
     }
 }

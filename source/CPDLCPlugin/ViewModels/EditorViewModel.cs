@@ -411,6 +411,10 @@ public partial class EditorViewModel : ObservableObject, IRecipient<DialogueChan
     [RelayCommand]
     void EndEditingTemplatePart(UplinkMessageTemplateElementComponentViewModel templatePart)
     {
+        // The text box can lose the focus after the manual entry ended, for example after Enter or a cancel
+        if (!templatePart.IsEditing)
+            return;
+
         templatePart.IsEditing = false;
 
         if (string.IsNullOrEmpty(templatePart.Value))
@@ -421,6 +425,12 @@ public partial class EditorViewModel : ObservableObject, IRecipient<DialogueChan
 
         templatePart.Value = null;
         _errorReporter.ReportError(new FormatException(error));
+    }
+
+    [RelayCommand]
+    void CancelEditingTemplatePart(UplinkMessageTemplateElementComponentViewModel templatePart)
+    {
+        templatePart.CancelEditing();
     }
 
     [RelayCommand]
