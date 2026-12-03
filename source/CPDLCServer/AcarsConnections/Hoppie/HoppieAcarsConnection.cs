@@ -582,13 +582,21 @@ public class HoppieAcarsConnection : IAcarsConnection
             return new ReceivedLogonRequest(from, _clock.UtcNow());
         }
 
-        if (text.Contains("LOGOFF") || text.Contains("LOG OFF"))
+        // Only the full text is a logoff, so that a free text message with the word LOGOFF does not end the connection
+        if (IsLogoff(text))
         {
             _queuedLogoffs.TryRemove(from, out _);
             return new ReceivedLogoff(from, _clock.UtcNow());
         }
 
         return null;
+    }
+
+    static bool IsLogoff(string text)
+    {
+        var trimmedText = text.Trim();
+        return trimmedText.Equals("LOGOFF", StringComparison.OrdinalIgnoreCase) ||
+               trimmedText.Equals("LOG OFF", StringComparison.OrdinalIgnoreCase);
     }
 
     ReceivedDownlink ParseCpdlcDownlink(string from, string packet)
