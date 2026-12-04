@@ -155,7 +155,7 @@ ADSCTrackExtrapolationThreshold: 10
 
 ### FlaggedElementIds
 
-The FANS 1/A downlink elements that are "flagged". The Current Messages window shows `!` next to a downlink that has one of these elements. If the downlink also has a free text element, the window shows `P` in place of `!`.
+The FANS 1/A downlink elements that are "flagged". See the [message set](message-set.md#downlink-elements) for the IDs. The Current Messages window shows `!` next to a downlink that has one of these elements. If the downlink also has a free text element, the window shows `P` in place of `!`.
 
 Default: none
 
@@ -169,7 +169,7 @@ FlaggedElementIds:
 
 ## Uplink Messages
 
-`UplinkMessages` sets the uplink elements that the controller can select in the editor. The plugin contains the full FANS 1/A uplink message set (UM0 to UM182), so the configuration only refers to the elements. The text, the parameters, the response type and the alert of each element come from the message set. You cannot change them.
+`UplinkMessages` sets the uplink elements that the controller can select in the editor. The plugin contains the full FANS 1/A uplink message set (UM0 to UM182), so the configuration only refers to the elements. The text, the parameters, the response type and the alert of each element come from the message set. You cannot change them. See the [message set](message-set.md) for all the elements.
 
 ### Element references
 
@@ -189,29 +189,7 @@ The name of a parameter is the name of its type, in camel case, for example `alt
 
 #### Parameter Types
 
-- `altitude`: Flight level or altitude
-- `time`: Time in HHMM format
-- `position`: Waypoint, fix, or latitude and longitude
-- `speed`: Airspeed (knots or Mach)
-- `distanceOffset`: Lateral offset distance
-- `distance`: Distance
-- `direction`: LEFT, RIGHT, or a compass direction
-- `degrees`: Heading or track in degrees
-- `legType`: Holding leg distance or time
-- `routeClearance`: Route string
-- `procedureName`: SID, STAR, or approach name
-- `icaoUnitName`: ATC unit name
-- `frequency`: Radio frequency
-- `beaconCode`: Transponder code
-- `altimeter`: Altimeter setting
-- `atisCode`: ATIS identifier
-- `errorInformation`: Error text
-- `icaoFacilityDesignation`: ICAO facility code
-- `tp4Table`: TP4 table
-- `freeText`: Arbitrary text
-- `verticalRate`: Vertical rate
-- `toFrom`: TO or FROM
-- `predepartureClearance`: Pre-departure clearance
+See [Parameter Types](message-set.md#parameter-types) for the parameter types and their names.
 
 ### QuickAccessMessages
 
