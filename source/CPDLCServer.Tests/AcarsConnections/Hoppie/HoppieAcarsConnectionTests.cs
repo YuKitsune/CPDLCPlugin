@@ -1052,7 +1052,11 @@ public class HoppieAcarsConnectionTests : IDisposable
 
         // Act
         await connection.Connect(CancellationToken.None);
-        await ReadDownlinks(connection, 1);
+
+        // The logon request is a control message, and not a downlink
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        await ReadMessage<ReceivedLogonRequest>(connection, cts.Token);
+        await ReadMessage<ReceivedDownlink>(connection, cts.Token);
 
         // Assert
         Assert.DoesNotContain("/data2/2//NE/LOGOFF", await SentCpdlcPackets(httpHandler));
