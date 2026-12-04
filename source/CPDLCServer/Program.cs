@@ -125,6 +125,14 @@ void TryLogSetupUrl(WebApplication app, SetupState setupState)
 {
     var setupPath = $"/setup?token={setupState.SetupToken}";
 
+    // Behind a proxy, the server listens on an internal address. ServerUrl is the address that users open.
+    var serverUrl = app.Configuration["ServerUrl"];
+    if (!string.IsNullOrWhiteSpace(serverUrl))
+    {
+        Log.Warning("The server is not set up. Open {SetupUrl} to set it up", serverUrl.TrimEnd('/') + setupPath);
+        return;
+    }
+
     var addresses = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()?.Addresses ?? [];
     if (addresses.Count == 0)
     {

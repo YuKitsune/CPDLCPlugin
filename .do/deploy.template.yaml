@@ -24,6 +24,11 @@ spec:
           scope: RUN_TIME
           value: ${db.DATABASE_URL}
 
+        # The address that users open. The server uses it for the setup link in the log.
+        - key: ServerUrl
+          scope: RUN_TIME
+          value: ${APP_URL}
+
         # App Platform sends the IP address of the client in this header
         - key: ClientIpHeader
           scope: RUN_TIME

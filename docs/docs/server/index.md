@@ -68,6 +68,7 @@ Configure the server with these environment variables:
 | `VatsimConnect__ClientId` | With `VATSIM` | The ID of the VATSIM Connect client. |
 | `VatsimConnect__ClientSecret` | With `VATSIM` | The secret of the VATSIM Connect client. |
 | `VatsimConnect__Authority` | No | The VATSIM Connect server. Default: `https://auth.vatsim.net`. |
+| `ServerUrl` | No | The address that users open, for example `https://cpdlc.example.com`. The server uses it for the setup link in the log. Default: the address that the server listens on. |
 | `ClientIpHeader` | No | Behind a proxy, the header that contains the IP address of the client. See [Proxies](#proxies). |
 | `DatabaseProvider` | No | `Sqlite` or `PostgreSql`. Default: `Sqlite`. |
 | `DatabaseConnectionString` | With `PostgreSql` | The PostgreSQL connection string. A URL (`postgresql://user:password@host:port/database`) is also accepted. |
