@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace CPDLCServer.Auth;
 
-// Only an administrator can open the Configuration area.
+// Only an administrator can open the pages.
 // The handler reads the database for each request, so a removed administrator loses access immediately.
 public class AdministratorRequirement : IAuthorizationRequirement
 {

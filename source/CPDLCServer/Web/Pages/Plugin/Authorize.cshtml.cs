@@ -49,8 +49,15 @@ public class AuthorizeModel : PageModel
         !string.IsNullOrEmpty(CodeChallenge) &&
         CodeChallengeMethod == "S256";
 
+    // With VATSIM Connect, the user must log in. Any VATSIM user can connect the plugin.
+    // With the BuiltIn login, the page needs no login.
+    private bool MustLogIn => AuthOptions.IsVatsim && User.Identity?.IsAuthenticated != true;
+
     public IActionResult OnGet()
     {
+        if (MustLogIn)
+            return Challenge();
+
         // With the BuiltIn login and a CID in the URL, the user does not need to do anything
         if (!IsValidRequest || !AuthOptions.IsBuiltIn || string.IsNullOrEmpty(Cid))
             return Page();
@@ -60,6 +67,9 @@ public class AuthorizeModel : PageModel
 
     public IActionResult OnPost()
     {
+        if (MustLogIn)
+            return Challenge();
+
         if (!IsValidRequest)
             return Page();
 

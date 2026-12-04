@@ -53,7 +53,7 @@ builder.Services
     .AddCpdlc()
     .AddAdsContracts()
     .AddVatsimStatus()
-    .AddWeb(authOptions);
+    .AddWeb();
 
 var app = builder.Build();
 

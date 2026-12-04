@@ -76,10 +76,12 @@ Configure the server with these environment variables:
 
 ### Authentication
 
+Only administrators can open the dashboard.
+
 | | `BuiltIn` | `VATSIM` |
 |---|---|---|
-| Dashboard | Administrators only, with their CID and a password | All VATSIM users. Only administrators can open Configuration. |
-| Plugin | The plugin sends the CID from vatSys. The server does not check it. | The controller logs in with VATSIM. |
+| Dashboard | Administrators log in with their CID and a password. | Administrators log in with VATSIM. |
+| Plugin | The plugin sends the CID from vatSys. The server does not check it. | The controller logs in with VATSIM. Any VATSIM user can connect the plugin. |
 
 :::warning
 With `BuiltIn`, the server does not check the CID of the plugin. A controller can use any CID. Use `BuiltIn` only when you trust the users of the server.
