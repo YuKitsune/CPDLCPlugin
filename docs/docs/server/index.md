@@ -84,7 +84,7 @@ Only administrators can open the dashboard.
 | Plugin | The plugin sends the CID from vatSys. The server does not check it. | The controller logs in with VATSIM. Any VATSIM user can connect the plugin. |
 
 :::warning
-With `BuiltIn`, the server does not check the CID of the plugin. A controller can use any CID. Use `BuiltIn` only when you trust the users of the server.
+With `BuiltIn`, the server does not check the CID of the plugin. A controller can use any CID. Use `BuiltIn` only for private servers and for development.
 :::
 
 To use `VATSIM`, make an OAuth client at [auth.vatsim.net](https://auth.vatsim.net) (or [auth-dev.vatsim.net](https://auth-dev.vatsim.net) for development), with the redirect URL `https://<server>/signin-vatsim`. Then set `VatsimConnect__ClientId` and `VatsimConnect__ClientSecret`.
