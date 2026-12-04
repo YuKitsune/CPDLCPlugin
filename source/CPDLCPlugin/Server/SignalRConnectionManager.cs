@@ -1,3 +1,4 @@
+using CPDLC.Messages;
 using CPDLCServer.Contracts;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +13,7 @@ namespace CPDLCPlugin.Server;
 /// </summary>
 public class SignalRConnectionManager(
     string serverEndpoint,
+    string accessToken,
     IDownlinkHandlerDelegate downlinkHandlerDelegate,
     ILogger logger)
     : IDisposable
@@ -50,6 +52,9 @@ public class SignalRConnectionManager(
         var hubConnectionBuilder = new HubConnectionBuilder()
             .WithUrl(url, options =>
             {
+                // The server accepts only an authenticated plugin
+                options.AccessTokenProvider = () => Task.FromResult<string?>(accessToken);
+
 #if DEBUG
                 // In DEBUG mode, bypass SSL certificate validation for local development
                 options.HttpMessageHandlerFactory = _ =>
@@ -128,6 +133,8 @@ public class SignalRConnectionManager(
             WithCancellationToken<string, string>(downlinkHandlerDelegate.AdscContractRemoved)(callsign, stationId));
         _connection.On<AdscReportDto>("AdscReportReceived", adscReport =>
             WithCancellationToken<AdscReportDto>(downlinkHandlerDelegate.AdscReportReceived)(adscReport));
+        _connection.On<string, string>("AdscReportExpired", (callsign, stationId) =>
+            WithCancellationToken<string, string>(downlinkHandlerDelegate.AdscReportExpired)(callsign, stationId));
     }
 
     Func<T, Task> WithCancellationToken<T>(Func<T, CancellationToken, Task> action)
@@ -151,23 +158,23 @@ public class SignalRConnectionManager(
     }
 
     public async Task BeginDialogue(string recipient,
-        CpdlcUplinkResponseType responseType,
-        string content,
+        UplinkMessageElement[] elements,
+        bool canAction,
         CancellationToken cancellationToken)
     {
         var connection = GetConnectedOrThrow();
         await connection.InvokeAsync<UplinkMessageDto>(
             "BeginDialogue",
             recipient,
-            responseType,
-            content,
+            elements,
+            canAction,
             cancellationToken: cancellationToken);
     }
 
     public async Task ReplyToDownlink(Guid dialogueId,
         int downlinkMessageId,
-        CpdlcUplinkResponseType responseType,
-        string content,
+        UplinkMessageElement[] elements,
+        bool canAction,
         CancellationToken cancellationToken)
     {
         var connection = GetConnectedOrThrow();
@@ -175,8 +182,8 @@ public class SignalRConnectionManager(
             "ReplyToDownlink",
             dialogueId,
             downlinkMessageId,
-            responseType,
-            content,
+            elements,
+            canAction,
             cancellationToken: cancellationToken);
     }
 
@@ -226,6 +233,16 @@ public class SignalRConnectionManager(
             cancellationToken);
     }
 
+    public async Task MarkUplinkActioned(Guid dialogueId, int uplinkMessageId, CancellationToken cancellationToken)
+    {
+        var connection = GetConnectedOrThrow();
+        await connection.InvokeAsync(
+            "MarkUplinkActioned",
+            dialogueId,
+            uplinkMessageId,
+            cancellationToken);
+    }
+
     public async Task ArchiveDialogue(Guid dialogueId, CancellationToken cancellationToken)
     {
         var connection = GetConnectedOrThrow();
@@ -247,18 +264,10 @@ public class SignalRConnectionManager(
             cancellationToken: cancellationToken);
     }
 
-    public async Task<AtsuSettingsDto> GetAtsuSettings(CancellationToken cancellationToken)
-    {
-        var connection = GetConnectedOrThrow();
-        return await connection.InvokeAsync<AtsuSettingsDto>(
-            "GetAtsuSettings",
-            cancellationToken);
-    }
-
-    // A null reporting interval ends the selected contract and requests the default contract again
+    // The default reporting interval of the ATSU requests the default contract. Any other interval requests a selected contract.
     public async Task RequestPeriodicAdscContract(
         string callsign,
-        TimeSpan? reportingInterval,
+        TimeSpan reportingInterval,
         CancellationToken cancellationToken)
     {
         var connection = GetConnectedOrThrow();

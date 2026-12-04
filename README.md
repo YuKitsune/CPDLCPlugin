@@ -15,6 +15,8 @@
 
 > [!NOTE]
 > Even though the development of this plugin was inspired by real ATM systems such as those from Thales Group, the plugin is absolutely NOT affiliated with or endorsed by said company. The plugin and all associated files shall be used solely for the purpose of simulation on the VATSIM network.
+>
+> The plugin and the CPDLC server are third-party software. They are not provided, operated or endorsed by VATSIM.
 
 ## Overview
 
@@ -29,9 +31,7 @@ Deploy your own CPDLC Server instance:
 
 [![Deploy to DigitalOcean](https://www.deploytodo.com/do-btn-blue.svg)](https://cloud.digitalocean.com/apps/new?repo=https://github.com/YuKitsune/CPDLCPlugin/tree/main)
 
-After deployment, configure the following environment variables:
-- `Acars__0__StationIdentifier`: Your station identifier (e.g., YZZZ)
-- `Acars__0__AuthenticationCode`: Your Hoppie ACARS authentication code
+Before you deploy, set the `MasterKey` environment variable to a key from `openssl rand -base64 32`, and keep a copy of the key in a safe place. After deployment, open the setup URL from the server log to create the administrator. Then add your ACARS connection (station identifier and Hoppie authentication code) in Settings → ACARS on the server dashboard (`/settings/acars`).
 
 ## Installation
 
@@ -67,7 +67,7 @@ To revert, use `CPDLC > Uninstall label & strip items`, which restores the origi
 If your `Labels.xml` or `Strips.xml` files have been customised, the automatic installer will fail. Apply the changes manually using the diffs below.
 
 > [!NOTE]
-> When bundling the plugin in a vatSys profile, you can hide the install and uninstall menu items by setting `ShowInstallationMenuItems` to `false` in `CPDLC.json`.
+> When bundling the plugin in a vatSys profile, you can hide the install and uninstall menu items by setting `ShowInstallationMenuItems` to `false` in `CPDLC.yaml`.
 
 #### Manual
 

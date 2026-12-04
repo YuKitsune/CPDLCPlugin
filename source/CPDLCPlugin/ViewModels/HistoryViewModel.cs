@@ -4,6 +4,8 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using CPDLCPlugin.Configuration;
 using CPDLCPlugin.Messages;
+using vatSysToolbox;
+using vatSysToolbox.Windows;
 
 namespace CPDLCPlugin.ViewModels;
 
@@ -69,7 +71,7 @@ public partial class HistoryViewModel : ObservableObject,
                 .Select(d => new DialogueHistoryViewModel
                 {
                     Messages = new ObservableCollection<HistoryMessageViewModel>(
-                        d.Messages.Select(m => new HistoryMessageViewModel(m, _configuration.MaxDisplayMessageLength))),
+                        d.Messages.Select(m => new HistoryMessageViewModel(d, m, _configuration.MaxDisplayMessageLength))),
                     FirstMessageTime = d.Messages.OrderBy(m => m.Time).First().Time
                 })
                 .ToArray();
@@ -105,9 +107,12 @@ public partial class HistoryViewModel : ObservableObject,
 
     public void Receive(DialogueChangedNotification notification)
     {
-        if (_disposed)
+        // The dialogues change for all the aircraft. Do not post to the UI thread for an aircraft that this window does
+        // not show. The UI thread checks again, because the callsign can change before the action runs.
+        if (_disposed || notification.Dialogue.AircraftCallsign != Callsign)
             return;
 
+        // LoadDialoguesAsync changes Dialogues, which the view binds to
         _guiInvoker.InvokeOnGUI(mainForm =>
         {
             if (_disposed)

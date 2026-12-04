@@ -3,6 +3,8 @@ using CPDLCPlugin.ViewModels;
 using CPDLCPlugin.Windows;
 using MediatR;
 using Serilog;
+using vatSysToolbox;
+using vatSysToolbox.Windows;
 
 namespace CPDLCPlugin.Messages;
 
@@ -14,6 +16,7 @@ public class OpenEditorWindowRequestHandler(
     IMediator mediator,
     DialogueStore dialogueStore,
     SuspendedMessageStore suspendedMessageStore,
+    IFlightDataProvider flightDataProvider,
     IErrorReporter errorReporter,
     IGuiInvoker guiInvoker,
     ILogger logger)
@@ -23,9 +26,9 @@ public class OpenEditorWindowRequestHandler(
     {
         // Close any existing editor window before opening a new one
         // Each editor is specific to a callsign, so we always want a fresh window
-        windowManager.TryRemoveWindow(WindowKeys.Editor);
+        windowManager.Close(WindowKeys.Editor);
 
-        windowManager.FocusOrCreateWindow(
+        windowManager.OpenOrFocus(
             WindowKeys.Editor,
             request.Callsign,
             windowHandle =>
@@ -35,6 +38,7 @@ public class OpenEditorWindowRequestHandler(
                     dialogueStore,
                     pluginConfiguration.UplinkMessages,
                     suspendedMessageStore,
+                    flightDataProvider,
                     mediator,
                     errorReporter,
                     guiInvoker,

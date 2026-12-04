@@ -11,6 +11,10 @@ It explains how to connect to the server, interpret track labels, manage CPDLC m
 
 To connect, open the CPDLC menu and select Setup. Verify the server URL and station ID, then click Connect.
 
+The first time, you must authenticate with the server. Click Authenticate, then follow the steps in the browser. The authentication stays valid for 30 days. To remove it, click Log out.
+
+The plugin does not connect to the server on the sweatbox. To connect automatically when you connect to VATSIM, set `AutoConnect` in the [configuration](configuration.md#autoconnect).
+
 The station you select is your primary ATSU. Once connected, you can send and receive messages for any ATSU managed by that server. This allows controllers to extend their jurisdiction across FIR boundaries (e.g., Brisbane Centre extending to Melbourne Centre) when both ATSUs share a server.
 
 ## Track Label Item
@@ -214,7 +218,6 @@ The window shows:
 - **Last Report:** The time of the latest report from the aircraft
 - **Default Period:** The default reporting interval of your ATSU, in minutes
 - **Selected Period:** The reporting interval that a controller selected, in minutes. `DEF` shows that the default period is selected.
-- **Selected Period End:** The time when the selected contract ends. Then the server requests the default contract again.
 - **Source:** The source of the latest report. `Hoppie` is a report from the aircraft through ACARS. `VATSIM` is a server-generated report using VATSIM data when there is no report from ACARS.
 
 A symbol next to each contract shows the state of the request:
@@ -229,9 +232,9 @@ A symbol next to each contract shows the state of the request:
 2. Click a period in the list, or type a period (in minutes) in the box at the bottom of the list, then press Enter.
 
 The server sends the request to the aircraft immediately.
-The selected contract ends after a time that the server sets (60 minutes by default).
+The selected contract stays until a controller changes it.
 
-To go back to the default contract before the selected contract ends, click `DEF` in the list.
+To go back to the default contract, click `DEF` in the list.
 
 #### Requesting a Demand Report
 

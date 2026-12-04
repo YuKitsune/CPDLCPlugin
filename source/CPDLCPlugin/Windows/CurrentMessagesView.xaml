@@ -3,22 +3,23 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:local="clr-namespace:CPDLCPlugin"
+        xmlns:toolbox="clr-namespace:vatSysToolbox;assembly=vatSysToolbox"
+        xmlns:toolboxControls="clr-namespace:vatSysToolbox.Controls;assembly=vatSysToolbox"
         xmlns:converters="clr-namespace:CPDLCPlugin.Converters"
-        xmlns:controls="clr-namespace:CPDLCPlugin.Controls"
         xmlns:viewModels="clr-namespace:CPDLCPlugin.ViewModels"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=viewModels:CurrentMessagesViewModel}"
         d:DesignWidth="467" d:DesignHeight="640"
-        Background="{x:Static local:Theme.BackgroundColor}">
+        Background="{toolbox:VatSysColour WindowBackground}">
 
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/CPDLCPlugin;component/Styles.xaml" />
+                <ResourceDictionary Source="/vatSysToolbox;component/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <converters:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibilityConverter"/>
+            <converters:MessageColourToBrushConverter x:Key="MessageColourToBrushConverter"/>
 
             <Style x:Key="PopupButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonBaseStyle}">
                 <Setter Property="MinWidth" Value="120"/>
@@ -27,7 +28,7 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <controls:BeveledBorder BorderThickness="{x:Static local:Theme.BeveledBorderThickness}" BevelType="Sunken">
+    <toolboxControls:BeveledBorder BorderThickness="{x:Static toolboxControls:Bevel.BorderThickness}" BevelType="Sunken">
         <Grid>
             <!-- Action Popup -->
             <Popup x:Name="ActionPopup"
@@ -55,7 +56,7 @@
                    Placement="Relative">
                 <Border Background="Transparent"
                         MouseRightButtonDown="ExtendedMessage_MouseRightButtonDown">
-                    <StackPanel Background="{Binding CurrentlyExtendedMessage.BackgroundColor}">
+                    <StackPanel Background="{Binding CurrentlyExtendedMessage.BackgroundColor, Converter={StaticResource MessageColourToBrushConverter}}">
                         <Grid Margin="2">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/> <!-- Prefix -->
@@ -67,38 +68,38 @@
                         <!-- Prefix TextBlock -->
                         <TextBlock Grid.Column="0"
                                    Text="{Binding CurrentlyExtendedMessage.Prefix}"
-                                   Foreground="{Binding CurrentlyExtendedMessage.ForegroundColor}"
-                                   FontFamily="{x:Static local:Theme.FontFamily}"
-                                   FontSize="{x:Static local:Theme.FontSize}"
-                                   FontWeight="{x:Static local:Theme.FontWeight}"
+                                   Foreground="{Binding CurrentlyExtendedMessage.ForegroundColor, Converter={StaticResource MessageColourToBrushConverter}}"
+                                   FontFamily="{x:Static toolbox:VatSysFont.Family}"
+                                   FontSize="{x:Static toolbox:VatSysFont.Size}"
+                                   FontWeight="{x:Static toolbox:VatSysFont.Weight}"
                                    Margin="0,0,8,0"/>
 
                         <!-- Time TextBlock -->
                         <TextBlock Grid.Column="1"
                                    Text="{Binding CurrentlyExtendedMessage.Time}"
-                                   Foreground="{Binding CurrentlyExtendedMessage.ForegroundColor}"
-                                   FontFamily="{x:Static local:Theme.FontFamily}"
-                                   FontSize="{x:Static local:Theme.FontSize}"
-                                   FontWeight="{x:Static local:Theme.FontWeight}"
+                                   Foreground="{Binding CurrentlyExtendedMessage.ForegroundColor, Converter={StaticResource MessageColourToBrushConverter}}"
+                                   FontFamily="{x:Static toolbox:VatSysFont.Family}"
+                                   FontSize="{x:Static toolbox:VatSysFont.Size}"
+                                   FontWeight="{x:Static toolbox:VatSysFont.Weight}"
                                    Margin="0,0,8,0"/>
 
                         <!-- Callsign TextBlock (clickable) -->
                         <TextBlock Grid.Column="2"
                                    Text="{Binding CurrentlyExtendedMessage.Callsign}"
-                                   Foreground="{Binding CurrentlyExtendedMessage.ForegroundColor}"
-                                   FontFamily="{x:Static local:Theme.FontFamily}"
-                                   FontSize="{x:Static local:Theme.FontSize}"
-                                   FontWeight="{x:Static local:Theme.FontWeight}"
+                                   Foreground="{Binding CurrentlyExtendedMessage.ForegroundColor, Converter={StaticResource MessageColourToBrushConverter}}"
+                                   FontFamily="{x:Static toolbox:VatSysFont.Family}"
+                                   FontSize="{x:Static toolbox:VatSysFont.Size}"
+                                   FontWeight="{x:Static toolbox:VatSysFont.Weight}"
                                    Margin="0,0,8,0"
                                    MouseLeftButtonDown="ExtendedCallsign_MouseLeftButtonDown"/>
 
                         <!-- Full Content TextBlock (clickable, unlimited length) -->
                         <TextBlock Grid.Column="3"
                                    Text="{Binding CurrentlyExtendedMessage.FullContent}"
-                                   Foreground="{Binding CurrentlyExtendedMessage.ForegroundColor}"
-                                   FontFamily="{x:Static local:Theme.FontFamily}"
-                                   FontSize="{x:Static local:Theme.FontSize}"
-                                   FontWeight="{x:Static local:Theme.FontWeight}"
+                                   Foreground="{Binding CurrentlyExtendedMessage.ForegroundColor, Converter={StaticResource MessageColourToBrushConverter}}"
+                                   FontFamily="{x:Static toolbox:VatSysFont.Family}"
+                                   FontSize="{x:Static toolbox:VatSysFont.Size}"
+                                   FontWeight="{x:Static toolbox:VatSysFont.Weight}"
                                    TextWrapping="NoWrap"
                                    MouseLeftButtonDown="ExtendedContent_MouseLeftButtonDown"/>
                         </Grid>
@@ -120,7 +121,7 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="{x:Type viewModels:CurrentMessageViewModel}">
                                             <Border x:Name="MessageBorder"
-                                                    Background="{Binding BackgroundColor}"
+                                                    Background="{Binding BackgroundColor, Converter={StaticResource MessageColourToBrushConverter}}"
                                                     HorizontalAlignment="Left"
                                                     MouseLeftButtonDown="Message_MouseLeftButtonDown"
                                                     MouseRightButtonDown="Message_MouseRightButtonDown">
@@ -136,35 +137,35 @@
 
                                                         <TextBlock Grid.Column="0"
                                                                    Text="{Binding Prefix}"
-                                                                   Foreground="{Binding ForegroundColor}"
-                                                                   FontFamily="{x:Static local:Theme.FontFamily}"
-                                                                   FontSize="{x:Static local:Theme.FontSize}"
-                                                                   FontWeight="{x:Static local:Theme.FontWeight}"
+                                                                   Foreground="{Binding ForegroundColor, Converter={StaticResource MessageColourToBrushConverter}}"
+                                                                   FontFamily="{x:Static toolbox:VatSysFont.Family}"
+                                                                   FontSize="{x:Static toolbox:VatSysFont.Size}"
+                                                                   FontWeight="{x:Static toolbox:VatSysFont.Weight}"
                                                                    Margin="0,0,8,0"/>
 
                                                         <TextBlock Grid.Column="1"
                                                                   Text="{Binding Time}"
-                                                                  Foreground="{Binding ForegroundColor}"
-                                                                  FontFamily="{x:Static local:Theme.FontFamily}"
-                                                                  FontSize="{x:Static local:Theme.FontSize}"
-                                                                  FontWeight="{x:Static local:Theme.FontWeight}"
+                                                                  Foreground="{Binding ForegroundColor, Converter={StaticResource MessageColourToBrushConverter}}"
+                                                                  FontFamily="{x:Static toolbox:VatSysFont.Family}"
+                                                                  FontSize="{x:Static toolbox:VatSysFont.Size}"
+                                                                  FontWeight="{x:Static toolbox:VatSysFont.Weight}"
                                                                   Margin="0,0,8,0"/>
 
                                                         <TextBlock Grid.Column="2"
                                                                   Text="{Binding Callsign}"
-                                                                  Foreground="{Binding ForegroundColor}"
-                                                                  FontFamily="{x:Static local:Theme.FontFamily}"
-                                                                  FontSize="{x:Static local:Theme.FontSize}"
-                                                                  FontWeight="{x:Static local:Theme.FontWeight}"
+                                                                  Foreground="{Binding ForegroundColor, Converter={StaticResource MessageColourToBrushConverter}}"
+                                                                  FontFamily="{x:Static toolbox:VatSysFont.Family}"
+                                                                  FontSize="{x:Static toolbox:VatSysFont.Size}"
+                                                                  FontWeight="{x:Static toolbox:VatSysFont.Weight}"
                                                                   Margin="0,0,8,0"
                                                                   MouseLeftButtonDown="Callsign_MouseLeftButtonDown"/>
 
                                                         <TextBlock Grid.Column="3"
                                                                   Text="{Binding Content}"
-                                                                  Foreground="{Binding ForegroundColor}"
-                                                                  FontFamily="{x:Static local:Theme.FontFamily}"
-                                                                  FontSize="{x:Static local:Theme.FontSize}"
-                                                                  FontWeight="{x:Static local:Theme.FontWeight}"/>
+                                                                  Foreground="{Binding ForegroundColor, Converter={StaticResource MessageColourToBrushConverter}}"
+                                                                  FontFamily="{x:Static toolbox:VatSysFont.Family}"
+                                                                  FontSize="{x:Static toolbox:VatSysFont.Size}"
+                                                                  FontWeight="{x:Static toolbox:VatSysFont.Weight}"/>
                                                     </Grid>
                                                 </StackPanel>
                                             </Border>
@@ -177,5 +178,5 @@
                 </ItemsControl>
             </ScrollViewer>
         </Grid>
-    </controls:BeveledBorder>
+    </toolboxControls:BeveledBorder>
 </UserControl>

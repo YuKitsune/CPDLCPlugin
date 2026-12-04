@@ -1,57 +1,26 @@
 using System.IO;
-using System.Reflection;
-using System.Text.Json;
-using System.Text.Json.Serialization;
+using vatSysToolbox.Configuration;
+using YamlDotNet.Serialization;
 
 namespace CPDLCPlugin.Configuration;
 
 public static class ConfigurationLoader
 {
-    const string ConfigFileName = "CPDLC.json";
+    const string ConfigFileName = "CPDLC.yaml";
 
     public static PluginConfiguration Load()
     {
-        var searchDirectories = new List<string>();
+        var configFilePath = ConfigurationLocator.LocateConfigurationFile(
+            typeof(Plugin).Assembly,
+            ConfigFileName,
+            "CPDLC Plugin",
+            "CPDLCPlugin",
+            "CPDLC");
 
-        // Search the profile first
-        if (ProfileDirectoryResolver.TryGetProfileDirectory(out var profileDirectory))
-        {
-            searchDirectories.AddRange([
-                Path.Combine(profileDirectory.FullName, "Plugins", "Configs", "CPDLC Plugin"),
-                Path.Combine(profileDirectory.FullName, "Plugins", "Configs", "CPDLCPlugin"),
-                Path.Combine(profileDirectory.FullName, "Plugins", "Configs", "CPDLC"),
-                Path.Combine(profileDirectory.FullName, "Plugins", "Configs"),
-                Path.Combine(profileDirectory.FullName, "Plugins"),
-                profileDirectory.FullName
-            ]);
-        }
-
-        // Search the assembly directory last
-        var assemblyDirectory = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-        searchDirectories.Add(assemblyDirectory);
-
-        var configFilePath = string.Empty;
-        foreach (var searchDirectory in searchDirectories)
-        {
-            var filePath = Path.Combine(searchDirectory, ConfigFileName);
-            if (!File.Exists(filePath))
-                continue;
-
-            configFilePath = filePath;
-            break;
-        }
-
-        if (string.IsNullOrEmpty(configFilePath))
-            throw new FileNotFoundException($"Unable to locate {ConfigFileName}");
-
-        var configurationJson = File.ReadAllText(configFilePath);
-        var configuration = JsonSerializer.Deserialize<PluginConfiguration>(configurationJson, new JsonSerializerOptions
-        {
-            PropertyNameCaseInsensitive = true,
-            ReadCommentHandling = JsonCommentHandling.Skip,
-            Converters = { new JsonStringEnumConverter() },
-            AllowTrailingCommas = true
-        })!;
+        // The keys in the file are the same as the property names, for example "ServerEndpoint"
+        var configurationYaml = File.ReadAllText(configFilePath);
+        var deserializer = new DeserializerBuilder().Build();
+        var configuration = deserializer.Deserialize<PluginConfiguration>(configurationYaml);
 
         return configuration;
     }

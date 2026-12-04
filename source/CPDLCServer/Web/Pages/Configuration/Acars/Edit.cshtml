@@ -1,0 +1,130 @@
+@page "/configuration/acars/edit/{id:guid?}"
+@using CPDLCServer.AcarsConnections.ConnectionSettings
+@model EditModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Add ACARS connection" : "Edit ACARS connection";
+}
+
+<h1 class="h3">@ViewData["Title"]</h1>
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<form method="post">
+    <div class="card">
+        <div class="card-body">
+            <div class="row py-2 border-bottom">
+                <div class="col-md-5">
+                    <label asp-for="Connection.Enabled" class="form-label fw-semibold">Enabled</label>
+                </div>
+                <div class="col-md-5 d-flex align-items-center">
+                    <div class="form-check form-switch mb-0">
+                        <input asp-for="Connection.Enabled" class="form-check-input" role="switch" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="row py-2 border-bottom">
+                <div class="col-md-5">
+                    <label asp-for="Connection.Type" class="form-label fw-semibold">Type</label>
+                </div>
+                <div class="col-md-5">
+                    <select asp-for="Connection.Type" asp-items="@(Html.GetEnumSelectList<AcarsNetworkType>())" class="form-select"></select>
+                    <span asp-validation-for="Connection.Type" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row py-2 border-bottom">
+                <div class="col-md-5">
+                    <label asp-for="Connection.StationIdentifier" class="form-label fw-semibold">Station identifier</label>
+                </div>
+                <div class="col-md-5">
+                    <input asp-for="Connection.StationIdentifier" class="form-control text-uppercase" />
+                    <span asp-validation-for="Connection.StationIdentifier" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row py-2 border-bottom">
+                <div class="col-md-5">
+                    <label asp-for="Connection.Url" class="form-label fw-semibold">URL</label>
+                </div>
+                <div class="col-md-5">
+                    <input asp-for="Connection.Url" type="url" class="form-control" />
+                    <span asp-validation-for="Connection.Url" class="text-danger small"></span>
+                </div>
+                <div class="col-md-2 form-text text-break">Default: @Model.Defaults.Url</div>
+            </div>
+
+            <div class="row py-2 border-bottom">
+                <div class="col-md-5">
+                    <label asp-for="AuthenticationCode" class="form-label fw-semibold">Authentication code</label>
+                    @if (!Model.IsNew)
+                    {
+                        <div class="form-text">
+                            <text>Leave it empty to keep the current code.</text>
+                        </div>
+                    }
+                </div>
+                <div class="col-md-5">
+                    <input asp-for="AuthenticationCode" type="password" class="form-control" autocomplete="new-password"
+                           placeholder="@(Model.IsNew ? string.Empty : "Unchanged")" />
+                    <span asp-validation-for="AuthenticationCode" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row py-2 border-bottom">
+                <div class="col-md-5">
+                    <label asp-for="Connection.DefaultAdscReportingInterval" class="form-label fw-semibold">Default ADS-C reporting interval</label>
+                </div>
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <input asp-for="Connection.DefaultAdscReportingInterval" class="form-control" min="1" />
+                        <span class="input-group-text">minutes</span>
+                    </div>
+                    <span asp-validation-for="Connection.DefaultAdscReportingInterval" class="text-danger small"></span>
+                </div>
+                <div class="col-md-2 form-text">Default: @Model.Defaults.DefaultAdscReportingInterval minutes</div>
+            </div>
+
+            <div class="row py-2 border-bottom">
+                <div class="col-md-5">
+                    <label asp-for="Connection.Motd" class="form-label fw-semibold">Message of the day</label>
+                    <div class="form-text">Optional. A CPDLC free text message that the server sends to each aircraft after it logs on. Use letters, digits, spaces and . , : ? ' ( ) + -</div>
+                </div>
+                <div class="col-md-5">
+                    <textarea asp-for="Connection.Motd" class="form-control text-uppercase" rows="3" maxlength="@AcarsConnectionSettings.MaxMotdLength"></textarea>
+                    <span asp-validation-for="Connection.Motd" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row py-2 border-bottom">
+                <div class="col-md-5">
+                    <label asp-for="Connection.MotdDelaySeconds" class="form-label fw-semibold">Message of the day delay</label>
+                </div>
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <input asp-for="Connection.MotdDelaySeconds" class="form-control" min="0" />
+                        <span class="input-group-text">seconds</span>
+                    </div>
+                    <span asp-validation-for="Connection.MotdDelaySeconds" class="text-danger small"></span>
+                </div>
+                <div class="col-md-2 form-text">Default: @Model.Defaults.MotdDelaySeconds seconds</div>
+            </div>
+
+            <div class="row py-2">
+                <div class="col-md-5">
+                    <label asp-for="Connection.Notes" class="form-label fw-semibold">Notes</label>
+                    <div class="form-text">Information for the administrators, for example who owns the station.</div>
+                </div>
+                <div class="col-md-5">
+                    <textarea asp-for="Connection.Notes" class="form-control" rows="4" maxlength="2000"></textarea>
+                    <span asp-validation-for="Connection.Notes" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 my-4">
+        <a asp-page="Index" class="btn btn-outline-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">Save</button>
+    </div>
+</form>

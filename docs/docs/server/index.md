@@ -7,125 +7,115 @@ slug: /server
 
 ![Server Diagram](../../static/diagram.png)
 
-The server maintains one or more connections to upstream ACARS networks (i.e. [Hoppies](https://www.hoppie.nl/acars/)).
+The server connects to one or more upstream ACARS networks (for example, [Hoppie's](https://www.hoppie.nl/acars/)).
 Each connection simulates a single air traffic service unit (ATSU), such as Brisbane (YBBB) or Melbourne (YMMM).
-The server will relay CPDLC messages to the upstream ACARS network, allowing pilots to connect to a single ATS unit and communicate with all enroute controllers within that unit.
-
-The server also allows for multiple connections upstream ACARS networks, enabling ATC to communicate with aircraft on different ACARS networks (Hoppies, FSDLP, etc.) or aggregate messages across multiple ATSUs.
-
-## Deployment
-
-Deploy your own CPDLC Server instance to DigitalOcean:
-
-[![Deploy to DigitalOcean](https://www.deploytodo.com/do-btn-blue.svg)](https://cloud.digitalocean.com/apps/new?repo=https://github.com/YuKitsune/CPDLCPlugin/tree/main)
-
-After deployment, configure the following environment variables in the DigitalOcean dashboard:
-- `Acars__0__StationIdentifier`: Your station identifier (e.g., YBBB)
-- `Acars__0__AuthenticationCode`: Your Hoppie ACARS authentication code
+Pilots connect to a single ATSU, and can then communicate with all the enroute controllers in that ATSU.
 
 ## Prerequisites
 
-Before running the CPDLC Server, ensure you have:
+- A Hoppie's ACARS logon code from [hoppie.nl](https://www.hoppie.nl/acars/system/register.html).
+- A master key. Make a key with `openssl rand -base64 32`, and keep a copy in a safe place.
+- With `AuthType=VATSIM`, a VATSIM Connect client (see [Authentication](#authentication)).
 
-- [.NET 10.0 SDK](https://dotnet.microsoft.com/download) or later (for local development)
-- [Docker](https://www.docker.com/get-started) (for Docker deployment)
-- A Hoppies ACARS account and logon code from [hoppie.nl](https://www.hoppie.nl/acars/system/register.html)
+## Deployment
 
-## Configuration
+### DigitalOcean
 
-The server can be configured using environment variables.
-Copy `example.env` to `.env` and update with your settings:
+Deploy your own CPDLC Server to DigitalOcean App Platform:
 
-```bash
-# Logging
-Logging__Level=Information
+[![Deploy to DigitalOcean](https://www.deploytodo.com/do-btn-blue.svg)](https://cloud.digitalocean.com/apps/new?repo=https://github.com/YuKitsune/CPDLCPlugin/tree/main)
 
-# ACARS Client Configuration
-Acars__0__Type=Hoppie
-Acars__0__FlightSimulationNetwork=VATSIM
-Acars__0__StationIdentifier=YBBB
-Acars__0__Url=http://www.hoppie.nl/acars/system/connect.html
-Acars__0__AuthenticationCode=your-hoppie-logon-code
-# Reporting interval in minutes of the ADS-C contract requested on CPDLC logon (default: 10)
-Acars__0__DefaultAdscReportingInterval=10
-# Minutes from the request of a selected ADS-C contract to its end. Then the default contract is requested again (default: 60)
-Acars__0__SelectedAdscContractDuration=60
+The template makes a PostgreSQL database for the server data, because App Platform does not have persistent disks.
 
-# Handoff Configuration
-# How many minutes before the expected transfer time to send the NEXT DATA AUTHORITY message (default: 10)
-Handoff__NotificationLeadTime=10
-
-# ADS-C from VATSIM status data
-# Make ADS-C reports from the VATSIM status data for aircraft that do not support ADS-C over Hoppie (default: false)
-VatsimStatus__Enabled=false
-# The URL of the VATSIM status data (default: https://data.vatsim.net/v3/vatsim-data.json)
-VatsimStatus__Url=https://data.vatsim.net/v3/vatsim-data.json
-# The time in seconds between downloads of the VATSIM status data (default: 120)
-VatsimStatus__PollingIntervalSeconds=120
-# Also make reports for aircraft that do not have D1 or G1 in Item 10b of the flight plan (default: false)
-VatsimStatus__AllowNonEquippedAircraft=false
-```
-
-### Multiple ACARS Connections
-
-You can configure multiple ACARS clients by incrementing the index (`Acars__1__`, `Acars__2__`, etc.). This is useful when serving multiple ATSUs (e.g., YBBB and YMMM)
-
-Example configuration for multiple connections:
-
-```bash
-# Brisbane FIR
-Acars__0__Type=Hoppie
-Acars__0__FlightSimulationNetwork=VATSIM
-Acars__0__StationIdentifier=YBBB
-Acars__0__Url=http://www.hoppie.nl/acars/system/connect.html
-Acars__0__AuthenticationCode=your-ybbb-hoppie-code
-
-# Melbourne FIR
-Acars__1__Type=Hoppie
-Acars__1__FlightSimulationNetwork=VATSIM
-Acars__1__StationIdentifier=YMMM
-Acars__1__Url=http://www.hoppie.nl/acars/system/connect.html
-Acars__1__AuthenticationCode=your-ymmm-hoppie-code
-```
-
-:::note
-`Hoppie` is currently the only supported ACARS network type.
+:::warning
+You must set the `MasterKey` and `AuthType` environment variables before you deploy. With `AuthType=VATSIM`, you must also set `VatsimConnect__ClientId` and `VatsimConnect__ClientSecret`. If a required variable is not set, the server does not start.
 :::
-
-### ADS-C
-
-When an aircraft logs on with CPDLC, the server requests the default ADS-C contract with the aircraft. When the CPDLC connection ends, the server cancels the contract.
-
-Each ATSU has its own default reporting interval, set with `Acars__<index>__DefaultAdscReportingInterval`. Controllers can read this value.
-
-A controller can select a different reporting interval for an aircraft. The selected contract ends `Acars__<index>__SelectedAdscContractDuration` minutes after the server sends the request. Then the server requests the default contract again. A controller can also go back to the default contract at any time.
-
-The aircraft does not acknowledge a request. The first report after a request accepts it. If the aircraft rejects a selected contract, the server requests the default contract again. If the aircraft rejects the default contract, the server does not send it again.
-
-The server keeps the latest report for each aircraft. When a controller connects, the plugin loads these reports, so that the controller sees the ADS-C tracks immediately.
-
-The ADS-C page of the dashboard (`/adsc`) shows all the contracts and their states, and a log of all the ADS-C messages that the server sent and received.
-
-### ADS-C from VATSIM Status Data
-
-Not all aircraft support ADS-C over Hoppie's network. When `VatsimStatus__Enabled` is `true`, the server fakes ADS-C reports using data from the [VATSIM status API](https://data.vatsim.net/v3/vatsim-data.json).
-
-This is only done for aircraft that have `D1` or `G1` in Item 10b of the flight plan, unless `VatsimStatus__AllowNonEquippedAircraft` is `true`. A report from Hoppie always has priority. If the Hoppie reports stop for more than two reporting intervals, the server uses the VATSIM status data again.
-
-## Running
 
 ### Docker
 
-```bash
-docker-compose up
-```
-
-The server will be available at `http://localhost:5272`.
-
-### Local Development
+Copy `example.env` to `.env`, and set the [environment variables](#configuration). Then start the server:
 
 ```bash
-dotnet run --project source/CPDLCServer/CPDLCServer.csproj
+docker compose up
 ```
 
-The server will start on `http://localhost:5261`.
+The server is available at `http://localhost:8080`. The SQLite database is in the `/data` volume.
+
+## Setup
+
+When the server starts for the first time, it is not set up, and an administrator user needs to be configured.
+
+A link to the setup page will be written to the server log. This link can only be used once.
+
+On the setup page, enter:
+
+- The VATSIM CID of the first administrator. With `AuthType=BuiltIn`, also enter the password of the administrator.
+- The operator name: the person or organisation that operates the server, for example a VATSIM division or FIR.
+- The privacy contact: an email address or a URL. This will be added to the privacy policy.
+
+The administrator user should now be able to log in. Additional administrators can be added in Configuration → Administrators.
+
+Then add your ACARS connection in Configuration → ACARS connections.
+
+## Configuration
+
+Configure the server with these environment variables:
+
+| Variable | Required | Description |
+|---|---|---|
+| `MasterKey` | Yes | Encrypts the secrets in the database, for example the logon codes of the ACARS connections. If the key changes or is lost, you must enter the secrets again. |
+| `AuthType` | Yes | `BuiltIn` or `VATSIM`. See [Authentication](#authentication). |
+| `VatsimConnect__ClientId` | With `VATSIM` | The ID of the VATSIM Connect client. |
+| `VatsimConnect__ClientSecret` | With `VATSIM` | The secret of the VATSIM Connect client. |
+| `VatsimConnect__Authority` | No | The VATSIM Connect server. Default: `https://auth.vatsim.net`. |
+| `ServerUrl` | No | The address that users open, for example `https://cpdlc.example.com`. The server uses it for the setup link in the log. Default: the address that the server listens on. |
+| `ClientIpHeader` | No | Behind a proxy, the header that contains the IP address of the client. See [Proxies](#proxies). |
+| `DatabaseProvider` | No | `Sqlite` or `PostgreSql`. Default: `Sqlite`. |
+| `DatabaseConnectionString` | With `PostgreSql` | The PostgreSQL connection string. A URL (`postgresql://user:password@host:port/database`) is also accepted. |
+| `DataPath` | No | The directory of the SQLite database. Default: `/data`. |
+| `Logging__Level` | No | The minimum level of the log entries. Default: `Information`. |
+
+### Authentication
+
+Only administrators can open the dashboard.
+
+| | `BuiltIn` | `VATSIM` |
+|---|---|---|
+| Dashboard | Administrators log in with their CID and a password. | Administrators log in with VATSIM. |
+| Plugin | The plugin sends the CID from vatSys. The server does not check it. | The controller logs in with VATSIM. Any VATSIM user can connect the plugin. |
+
+:::warning
+With `BuiltIn`, the server does not check the CID of the plugin. A controller can use any CID. Use `BuiltIn` only for private servers and for development.
+:::
+
+To use `VATSIM`, make an OAuth client at [auth.vatsim.net](https://auth.vatsim.net) (or [auth-dev.vatsim.net](https://auth-dev.vatsim.net) for development), with the redirect URL `https://<server>/signin-vatsim`. Then set `VatsimConnect__ClientId` and `VatsimConnect__ClientSecret`.
+
+### Proxies
+
+Behind a proxy, all requests come from the address of the proxy. The login lockout and the rate limit then apply to all users together. Set `ClientIpHeader` to the header that contains the address of the client:
+
+- DigitalOcean App Platform: `do-connecting-ip` (the template sets it)
+- Cloudflare: `cf-connecting-ip`
+- Other proxies: usually `x-forwarded-for`
+
+A client can send this header too, so set `ClientIpHeader` only when all requests come through the proxy.
+
+### Database
+
+The server uses SQLite by default. The database is the file `cpdlc.db` in `DataPath`. Use PostgreSQL when the platform has no persistent disk.
+
+The server applies the database migrations when it starts.
+
+### Settings
+
+Administrators change the other settings on the dashboard, in the Configuration area:
+
+- **ACARS connections**: the connections to the ACARS networks, the default ADS-C reporting interval, and the message of the day for the aircraft. `Hoppie` is currently the only supported network type.
+- **Settings**: the branding, the operator details, the connection, dialogue, ADS-C and handoff settings, and the ADS-C from VATSIM status data.
+- **Administrators**: the administrators of the server.
+- **Plugin tokens**: the plugin tokens of each CID. Delete a token to disconnect the plugin that uses it.
+- **Logs**: the live log of the server.
+
+:::warning
+The privacy policy (`/privacy`) describes the software. The operator is responsible for the data on their server. Read the policy, and make sure that it agrees with the laws that apply to you and with the VATSIM policies, before you open the server to users.
+:::

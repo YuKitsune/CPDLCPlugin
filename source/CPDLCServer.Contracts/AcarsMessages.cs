@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using CPDLC.Messages;
 
 namespace CPDLCServer.Contracts;
 
@@ -35,12 +36,7 @@ public enum AlertType
     None
 }
 
-public record ControllerConnectionDto(string StationId, string Callsign, string VatsimCid);
-
-// Read-only settings of the ATSU the controller is connected to
-public record AtsuSettingsDto(
-    string StationId,
-    TimeSpan DefaultAdscReportingInterval);
+public record ControllerConnectionDto(string StationId, string Callsign);
 
 // ADS-C DTOs for SignalR API
 
@@ -52,15 +48,15 @@ public enum AdscContractState
 }
 
 // ReportingInterval is the interval of the latest periodic request. It is null when no periodic contract was requested.
-// SelectedContractEnds is null when no selected contract is in use.
+// DefaultReportingInterval is the default reporting interval of the ATSU.
 public record AdscContractDto(
     string Callsign,
     string StationId,
     TimeSpan? ReportingInterval,
+    TimeSpan DefaultReportingInterval,
     AdscContractState? DefaultContractState,
     TimeSpan? SelectedReportingInterval,
     AdscContractState? SelectedContractState,
-    DateTimeOffset? SelectedContractEnds,
     AdscContractState? DemandContractState);
 
 public enum AdscReportSource
@@ -125,14 +121,16 @@ public class UplinkMessageDto : CpdlcMessageDto
     public required string Recipient { get; init; }
     public required string SenderCallsign { get; init; }
     public required CpdlcUplinkResponseType ResponseType { get; init; }
-    public required string Content { get; init; }
+    public required IReadOnlyList<UplinkMessageElement> Elements { get; init; }
     public required DateTimeOffset Sent { get; init; }
     public required bool IsClosedManually { get; init; }
     public required bool IsPilotLate { get; init; }
     public required bool IsTransmissionFailed { get; init; }
 
-    [JsonIgnore]
-    public bool IsSpecial => Content is "STANDBY" or "REQUEST DEFERRED";
+    // CanAction is true when the plugin can update the FDR from the message.
+    // Actioned is true when the plugin updated the FDR from the message.
+    public required bool CanAction { get; init; }
+    public required bool Actioned { get; init; }
 }
 
 public class DownlinkMessageDto : CpdlcMessageDto
@@ -140,12 +138,14 @@ public class DownlinkMessageDto : CpdlcMessageDto
     public override DateTimeOffset Time => Received;
     public required string Sender { get; init; }
     public required CpdlcDownlinkResponseType ResponseType { get; init; }
-    public required string Content { get; init; }
+    public required IReadOnlyList<DownlinkMessageElement> Elements { get; init; }
     public required DateTimeOffset Received { get; init; }
     public required bool IsControllerLate { get; init; }
-
-    [JsonIgnore]
-    public bool IsSpecial => Content is "STANDBY";
 }
 
 
+
+// Plugin authentication DTOs
+public record PluginTokenResponse(string AccessToken, DateTimeOffset Expires, string Cid);
+
+public record PluginUserDto(string Cid, DateTimeOffset Expires);

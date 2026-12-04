@@ -1,7 +1,10 @@
 ﻿using CPDLCPlugin.Configuration;
+using CPDLCPlugin.Server;
 using CPDLCPlugin.ViewModels;
 using CPDLCPlugin.Windows;
 using MediatR;
+using vatSysToolbox;
+using vatSysToolbox.Windows;
 
 namespace CPDLCPlugin.Messages;
 
@@ -12,22 +15,29 @@ public class OpenSetupWindowRequestHandler(
     PluginConfiguration pluginConfiguration,
     IMediator mediator,
     Plugin plugin,
-    IErrorReporter errorReporter)
+    IErrorReporter errorReporter,
+    AuthenticationStore authenticationStore,
+    IGuiInvoker guiInvoker,
+    WindowEvents windowEvents)
     : IRequestHandler<OpenSetupWindowRequest>
 {
     public Task Handle(OpenSetupWindowRequest request, CancellationToken cancellationToken)
     {
-        windowManager.FocusOrCreateWindow(
+        windowManager.OpenOrFocus(
             WindowKeys.Setup,
             "CPDLC Setup",
             windowHandle =>
             {
+                windowEvents.Broadcast(windowHandle, CpdlcMessages.SetupWindowOpened, CpdlcMessages.SetupWindowClosed);
+
                 // Create the view model with current configuration and connection state
                 var isConnected = plugin.ConnectionManager?.IsConnected ?? false;
                 var viewModel = new SetupViewModel(
                     mediator,
                     errorReporter,
                     windowHandle,
+                    authenticationStore,
+                    guiInvoker,
                     plugin.ConnectionManager?.ServerEndpoint ?? pluginConfiguration.ServerEndpoint,
                     pluginConfiguration.Stations,
                     isConnected ? plugin.ConnectionManager!.StationIdentifier : pluginConfiguration.Stations.First(),

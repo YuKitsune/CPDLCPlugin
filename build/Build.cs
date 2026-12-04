@@ -23,14 +23,15 @@ namespace _build;
     GitHubActionsImage.WindowsLatest,
     OnPushBranches = ["main"],
     OnPullRequestBranches = ["main"],
-    InvokedTargets = [nameof(CompilePlugin), nameof(Test)],
+    InvokedTargets = [nameof(AddNuGetSource), nameof(CompilePlugin), nameof(Test)],
+    ImportSecrets = [nameof(NuGetUsername), nameof(NuGetToken)],
     FetchDepth = 0)]
 [GitHubActions(
     "release",
     GitHubActionsImage.WindowsLatest,
     OnPushTags = ["v*"],
-    InvokedTargets = [nameof(Release)],
-    ImportSecrets = [nameof(GitHubToken)],
+    InvokedTargets = [nameof(AddNuGetSource), nameof(Release)],
+    ImportSecrets = [nameof(GitHubToken), nameof(NuGetUsername), nameof(NuGetToken)],
     EnableGitHubToken = true,
     FetchDepth = 0,
     WritePermissions = [GitHubActionsPermissions.Contents])]
@@ -54,14 +55,31 @@ class Build : FalloutBuild
     [Secret]
     readonly string GitHubToken;
 
+    [Parameter("GitHub username for the NuGet feed")]
+    readonly string NuGetUsername;
+
+    [Parameter("GitHub personal access token (classic) with the read:packages scope, for the NuGet feed")]
+    [Secret]
+    readonly string NuGetToken;
+
     [Parameter("Output directory for server build")]
     readonly string ServerOutputDirectory;
+
+    [Parameter("Name of the migration to add")]
+    readonly string MigrationName;
+
+    [Parameter("Version to use instead of the GitVersion version, for example 1.0.0-rc1")]
+    readonly string ForceVersion;
 
     [GitRepository]
     readonly GitRepository GitRepository;
 
     [GitVersion]
     readonly GitVersion GitVersion;
+
+    // The NuGet feed that contains the vatSysToolbox package
+    const string NuGetSourceName = "YuKitsune";
+    const string NuGetSourceUrl = "https://nuget.pkg.github.com/YuKitsune/index.json";
 
     const string ReleasePluginName = "CPDLCPlugin";
     const string DebugPluginName = "CPDLCPlugin - Debug";
@@ -147,9 +165,44 @@ class Build : FalloutBuild
             Log.Information("vatSys.exe extracted to {Path}", VatSysExePath);
         });
 
+    Target AddNuGetSource => _ => _
+        .Description("Adds the GitHub Packages NuGet feed with the GitHub credentials, or updates the credentials.")
+        .Requires(() => NuGetUsername)
+        .Requires(() => NuGetToken)
+        .Executes(() =>
+        {
+            // The .NET CLI can encrypt the password only on Windows
+            var storePasswordInClearText = !OperatingSystem.IsWindows();
+
+            var sourceExists = DotNetTasks.DotNet("nuget list source", logOutput: false)
+                .Any(o => o.Text.Contains(NuGetSourceUrl));
+
+            if (sourceExists)
+            {
+                Log.Information("Updating the credentials of the NuGet source {Name}", NuGetSourceName);
+                DotNetTasks.DotNetNuGetUpdateSource(s => s
+                    .SetName(NuGetSourceName)
+                    .SetSource(NuGetSourceUrl)
+                    .SetUsername(NuGetUsername)
+                    .SetPassword(NuGetToken)
+                    .SetStorePasswordInClearText(storePasswordInClearText));
+            }
+            else
+            {
+                Log.Information("Adding the NuGet source {Name}", NuGetSourceName);
+                DotNetTasks.DotNetNuGetAddSource(s => s
+                    .SetName(NuGetSourceName)
+                    .SetSource(NuGetSourceUrl)
+                    .SetUsername(NuGetUsername)
+                    .SetPassword(NuGetToken)
+                    .SetStorePasswordInClearText(storePasswordInClearText));
+            }
+        });
+
     Target CompilePlugin => _ => _
         .Description("Compiles the plugin")
         .DependsOn(DownloadVatSys)
+        .After(AddNuGetSource)
         .Executes(() =>
         {
             var version = GetSemanticVersion();
@@ -164,8 +217,8 @@ class Build : FalloutBuild
                 .SetConfiguration(Configuration)
                 .SetOutputDirectory(PluginBuildOutputDirectory)
                 .SetVersion(version)
-                .SetAssemblyVersion(GitVersion.MajorMinorPatch)
-                .SetFileVersion(GitVersion.MajorMinorPatch)
+                .SetAssemblyVersion(GetMajorMinorPatch())
+                .SetFileVersion(GetMajorMinorPatch())
                 .SetInformationalVersion(version)
                 .SetProperty("VatSysPath", VatSysExePath.Parent.Parent));
         });
@@ -234,6 +287,7 @@ class Build : FalloutBuild
 
     Target TestPlugin => _ => _
         .DependsOn(DownloadVatSys)
+        .After(AddNuGetSource)
         .Executes(() =>
         {
             Log.Information("Running plugin tests");
@@ -272,7 +326,7 @@ class Build : FalloutBuild
                 Log.Information("Plugin uninstalled from {Directory}", pluginDirectory);
             }
 
-            var configFilePath = pluginsDirectory / "Configs" / "CPDLCPlugin" / "CPDLC.json";
+            var configFilePath = pluginsDirectory / "Configs" / "CPDLCPlugin" / "CPDLC.yaml";
             if (configFilePath.FileExists())
             {
                 configFilePath.DeleteFile();
@@ -302,7 +356,7 @@ class Build : FalloutBuild
             }
 
             // Copy config
-            var configFile = RootDirectory / "CPDLC.json";
+            var configFile = RootDirectory / "CPDLC.yaml";
             var configDestinationDirectory = pluginsDirectory / "Configs" / "CPDLC";
             configDestinationDirectory.CreateOrCleanDirectory();
 
@@ -318,12 +372,11 @@ class Build : FalloutBuild
             // TestContracts,
             // TestCore,
             TestPlugin)
-        .Requires(() => Configuration == Configuration.Release)
         .Executes(() =>
         {
             var dpiAwareFixScript = RootDirectory / "dpiawarefix.bat";
             var unblockDllsScript = RootDirectory / "unblock-dlls.bat";
-            var configFile = RootDirectory / "CPDLC.json";
+            var configFile = RootDirectory / "CPDLC.yaml";
 
             PluginPackageDirectory.CreateOrCleanDirectory();
 
@@ -365,17 +418,32 @@ class Build : FalloutBuild
                 .SetConfiguration(Configuration)
                 .SetOutput(ServerBuildOutputDirectory)
                 .SetVersion(version)
-                .SetAssemblyVersion(GitVersion.MajorMinorPatch)
-                .SetFileVersion(GitVersion.MajorMinorPatch)
+                .SetAssemblyVersion(GetMajorMinorPatch())
+                .SetFileVersion(GetMajorMinorPatch())
                 .SetInformationalVersion(version));
 
             Log.Information("Server published to {OutputDirectory}", ServerBuildOutputDirectory);
         });
 
+    Target AddMigration => _ => _
+        .Description("Adds an EF Core migration for each database provider of the server (SQLite and PostgreSQL).")
+        .Requires(() => MigrationName)
+        .Executes(() =>
+        {
+            AddServerMigration("SqliteCpdlcDbContext", "Persistence/Migrations/Sqlite");
+            AddServerMigration("PostgreSqlCpdlcDbContext", "Persistence/Migrations/PostgreSql");
+
+            void AddServerMigration(string context, string outputDirectory)
+            {
+                Log.Information("Adding migration {MigrationName} for {Context}", MigrationName, context);
+                DotNetTasks.DotNet(
+                    $"ef migrations add {MigrationName} --project {ServerProjectPath} --context {context} --output-dir {outputDirectory}");
+            }
+        });
+
     Target PackageServer => _ => _
         .Description("Bundles the server into a zip archive.")
         .DependsOn(CompileServer)
-        .Requires(() => Configuration == Configuration.Release)
         .Executes(() =>
         {
             ServerPackageDirectory.CreateOrCleanDirectory();
@@ -477,8 +545,20 @@ class Build : FalloutBuild
         return Path.Combine(documentsPath, "vatSys Files", "Profiles", profileName);
     }
 
+    // The assembly and file versions cannot have a pre-release label or build metadata
+    string GetMajorMinorPatch()
+    {
+        if (!string.IsNullOrEmpty(ForceVersion))
+            return ForceVersion.Split('-', '+')[0];
+
+        return GitVersion?.MajorMinorPatch ?? "0.0.0";
+    }
+
     string GetSemanticVersion()
     {
+        if (!string.IsNullOrEmpty(ForceVersion))
+            return ForceVersion;
+
         // For main/master branch, or if we're on a detached head (building from a tag)
         // use major.minor.patch (e.g., "1.2.3")
         if (string.IsNullOrEmpty(GitVersion.BranchName) || GitVersion.BranchName is "main" or "master")
