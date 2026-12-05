@@ -282,6 +282,60 @@
         </div>
     </div>
 
+    <div class="card mt-3">
+        <div class="card-header fw-semibold">Plugin downloads</div>
+        <div class="card-body">
+            <p class="form-text mt-0">Controllers download the vatSys plugin from the <a href="/">home page</a>. Select the plugin version in <a href="/configuration/plugin">vatSys plugin</a>.</p>
+
+            <div class="row py-2 border-bottom">
+                <div class="col-md-5">
+                    <label asp-for="Settings.PluginDownloadsEnabled" class="form-label fw-semibold">Enabled</label>
+                    <div class="form-text">Read the plugin releases from GitHub, and let controllers download the plugin. When this is off, the home page does not show a download.</div>
+                </div>
+                <div class="col-md-5 d-flex align-items-center">
+                    <div class="form-check form-switch mb-0">
+                        <input asp-for="Settings.PluginDownloadsEnabled" class="form-check-input" role="switch" />
+                    </div>
+                </div>
+                <div class="col-md-2 form-text">Default: @(Model.Defaults.PluginDownloadsEnabled ? "On" : "Off")</div>
+            </div>
+
+            <div class="row py-2 border-bottom">
+                <div class="col-md-5">
+                    <label asp-for="Settings.PluginReleaseCheckIntervalHours" class="form-label fw-semibold">Release check interval</label>
+                    <div class="form-text">The time between two reads of the plugin releases from GitHub.</div>
+                </div>
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <input asp-for="Settings.PluginReleaseCheckIntervalHours" class="form-control" min="1" />
+                        <span class="input-group-text">hours</span>
+                        <button type="button" class="btn btn-outline-secondary" data-reset-for="Settings_PluginReleaseCheckIntervalHours" data-default-value="@Model.Defaults.PluginReleaseCheckIntervalHours">Reset</button>
+                    </div>
+                    <span asp-validation-for="Settings.PluginReleaseCheckIntervalHours" class="text-danger small"></span>
+                </div>
+                <div class="col-md-2 form-text">Default: @Model.Defaults.PluginReleaseCheckIntervalHours hours</div>
+            </div>
+
+            <div class="row py-2">
+                <div class="col-md-5">
+                    <label asp-for="Settings.PluginVersionRange" class="form-label fw-semibold">Version range</label>
+                    <div class="form-text">
+                        The plugin versions that you can select, as a <a href="https://learn.microsoft.com/en-us/nuget/concepts/package-versioning#version-ranges">NuGet version range</a>, for example <code>[1.2.0, 2.0.0)</code>.
+                        Leave it empty to use the versions with the same major version as the server (@Model.CurrentServerVersion).
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <input asp-for="Settings.PluginVersionRange" class="form-control" placeholder="@Model.DefaultPluginVersionRange" />
+                        <button type="button" class="btn btn-outline-secondary" data-reset-for="Settings_PluginVersionRange" data-default-value="">Reset</button>
+                    </div>
+                    <span asp-validation-for="Settings.PluginVersionRange" class="text-danger small"></span>
+                </div>
+                <div class="col-md-2 form-text text-break">Default: @Model.DefaultPluginVersionRange</div>
+            </div>
+        </div>
+    </div>
+
     <div class="d-flex justify-content-end gap-2 my-4">
         <a href="/configuration/settings" class="btn btn-outline-secondary">Discard changes</a>
         <button type="submit" class="btn btn-primary">Save</button>

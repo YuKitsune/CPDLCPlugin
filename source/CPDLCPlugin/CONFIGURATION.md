@@ -1,7 +1,3 @@
----
-sidebar_position: 3
----
-
 # Configuration
 
 The plugin is configured via `CPDLC.yaml` in the plugin directory. The keys are the same as the setting names on this page, for example `ServerEndpoint`. You can add comments to the file with `#`.
@@ -19,7 +15,7 @@ ServerEndpoint: "http://localhost:5261/hubs/controller"
 
 ### AutoConnect
 
-When `true`, the plugin connects to the CPDLC server when vatSys connects to VATSIM. It uses the first station in `Stations`. The plugin must be authenticated (see [Connecting to the CPDLC Server](plugin.md#connecting-to-the-cpdlc-server)). Default: `false`.
+When `true`, the plugin connects to the CPDLC server when vatSys connects to VATSIM. It uses the first station in `Stations`. The plugin must be authenticated (see [Connecting to the CPDLC Server](README.md#connecting-to-the-cpdlc-server)). Default: `false`.
 
 **Example:**
 ```yaml
@@ -155,7 +151,7 @@ ADSCTrackExtrapolationThreshold: 10
 
 ### FlaggedElementIds
 
-The FANS 1/A downlink elements that are "flagged". See the [message set](message-set.md#downlink-elements) for the IDs. The Current Messages window shows `!` next to a downlink that has one of these elements. If the downlink also has a free text element, the window shows `P` in place of `!`.
+The FANS 1/A downlink elements that are "flagged". See the [message set](MESSAGE-SET.md#downlink-elements) for the IDs. The Current Messages window shows `!` next to a downlink that has one of these elements. If the downlink also has a free text element, the window shows `P` in place of `!`.
 
 Default: none
 
@@ -169,7 +165,7 @@ FlaggedElementIds:
 
 ## Uplink Messages
 
-`UplinkMessages` sets the uplink elements that the controller can select in the editor. The plugin contains the full FANS 1/A uplink message set (UM0 to UM182), so the configuration only refers to the elements. The text, the parameters, the response type and the alert of each element come from the message set. You cannot change them. See the [message set](message-set.md) for all the elements.
+`UplinkMessages` sets the uplink elements that the controller can select in the editor. The plugin contains the full FANS 1/A uplink message set (UM0 to UM182), so the configuration only refers to the elements. The text, the parameters, the response type and the alert of each element come from the message set. You cannot change them. See the [message set](MESSAGE-SET.md) for all the elements.
 
 ### Element references
 
@@ -189,7 +185,7 @@ The name of a parameter is the name of its type, in camel case, for example `alt
 
 #### Parameter Types
 
-See [Parameter Types](message-set.md#parameter-types) for the parameter types and their names.
+See [Parameter Types](MESSAGE-SET.md#parameter-types) for the parameter types and their names.
 
 ### QuickAccessMessages
 

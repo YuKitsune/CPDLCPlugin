@@ -65,8 +65,9 @@ public class LoginModel(AuthOptions authOptions, IUnitOfWorkMediator mediator, C
         return LocalRedirect(SafeReturnUrl());
     }
 
-    // Open only pages on this server, so that a link cannot send the user to a different site
-    string SafeReturnUrl() => Url.IsLocalUrl(ReturnUrl) ? ReturnUrl : "/";
+    // Open only pages on this server, so that a link cannot send the user to a different site.
+    // Without a return URL, open the dashboard, because the home page is for controllers.
+    string SafeReturnUrl() => Url.IsLocalUrl(ReturnUrl) ? ReturnUrl : "/cpdlc";
 
     public class LoginInput
     {

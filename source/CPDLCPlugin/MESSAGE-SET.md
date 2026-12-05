@@ -1,18 +1,14 @@
----
-sidebar_position: 4
----
-
 # Message Set
 
 The plugin and the server use the FANS 1/A message set, as RTCA DO-258A defines it. This page lists all the uplink and downlink message elements.
 
-Use the ID of an element in the [configuration](configuration.md#uplink-messages), for example `UM20` or `DM29`.
+Use the ID of an element in the [configuration](CONFIGURATION.md#uplink-messages), for example `UM20` or `DM29`.
 
 Each element has:
 
 - **ID**: The FANS 1/A identifier. `UM` is an uplink element, and `DM` is a downlink element.
 - **Text**: The text of the element. A parameter shows in brackets, for example `[altitude]`.
-- **Response**: The response that the element needs (see [Response Types](/concepts#response-types)).
+- **Response**: The response that the element needs (see [Response Types](README.md#response-types)).
 - **Alert**: The alert that the receiver gets: `H` (high), `M` (medium), `L` (low) or `N` (none).
 - **Parameters**: The name and the [type](#parameter-types) of each parameter, in the same sequence as the text. Use the name in `DefaultParameters`.
 

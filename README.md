@@ -23,7 +23,14 @@
 This plugin enables CPDLC (Controller-Pilot Data Link Communications) functionality in vatSys, allowing controllers to send and receive datalink messages with aircraft on the VATSIM network.
 
 > [!NOTE]
-> This plugin requires a CPDLC Server to function. For information on how the system works and how to configure the server, see the [Server Documentation](https://cpdlc.eoinmotherway.dev).
+> This plugin requires a CPDLC Server to function. For information on how the system works and how to configure the server, see the [Server Documentation](source/CPDLCServer/README.md).
+
+## Documentation
+
+- [Plugin Guide](source/CPDLCPlugin/README.md): installation, CPDLC concepts, and how to use the plugin. For controllers.
+- [Configuration Reference](source/CPDLCPlugin/CONFIGURATION.md): the settings in `CPDLC.yaml`. For AIS teams.
+- [Message Set Reference](source/CPDLCPlugin/MESSAGE-SET.md): the FANS 1/A message elements. For AIS teams.
+- [Server Documentation](source/CPDLCServer/README.md): deployment, setup, and configuration of the CPDLC server.
 
 ## Server Deployment
 

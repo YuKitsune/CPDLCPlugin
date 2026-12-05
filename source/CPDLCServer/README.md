@@ -1,11 +1,6 @@
----
-sidebar_position: 1
-slug: /server
----
-
 # CPDLC Server
 
-![Server Diagram](../../static/diagram.png)
+![Server Diagram](docs/diagram.png)
 
 The server connects to one or more upstream ACARS networks (for example, [Hoppie's](https://www.hoppie.nl/acars/)).
 Each connection simulates a single air traffic service unit (ATSU), such as Brisbane (YBBB) or Melbourne (YMMM).
@@ -27,9 +22,8 @@ Deploy your own CPDLC Server to DigitalOcean App Platform:
 
 The template makes a PostgreSQL database for the server data, because App Platform does not have persistent disks.
 
-:::warning
-You must set the `MasterKey` and `AuthType` environment variables before you deploy. With `AuthType=VATSIM`, you must also set `VatsimConnect__ClientId` and `VatsimConnect__ClientSecret`. If a required variable is not set, the server does not start.
-:::
+> [!WARNING]
+> You must set the `MasterKey` and `AuthType` environment variables before you deploy. With `AuthType=VATSIM`, you must also set `VatsimConnect__ClientId` and `VatsimConnect__ClientSecret`. If a required variable is not set, the server does not start.
 
 ### Docker
 
@@ -84,9 +78,8 @@ Only administrators can open the dashboard.
 | Dashboard | Administrators log in with their CID and a password. | Administrators log in with VATSIM. |
 | Plugin | The plugin sends the CID from vatSys. The server does not check it. | The controller logs in with VATSIM. Any VATSIM user can connect the plugin. |
 
-:::warning
-With `BuiltIn`, the server does not check the CID of the plugin. A controller can use any CID. Use `BuiltIn` only for private servers and for development.
-:::
+> [!WARNING]
+> With `BuiltIn`, the server does not check the CID of the plugin. A controller can use any CID. Use `BuiltIn` only for private servers and for development.
 
 To use `VATSIM`, make an OAuth client at [auth.vatsim.net](https://auth.vatsim.net) (or [auth-dev.vatsim.net](https://auth-dev.vatsim.net) for development), with the redirect URL `https://<server>/signin-vatsim`. Then set `VatsimConnect__ClientId` and `VatsimConnect__ClientSecret`.
 
@@ -110,12 +103,31 @@ The server applies the database migrations when it starts.
 
 Administrators change the other settings on the dashboard, in the Configuration area:
 
+- **Settings**: the branding, the operator details, the connection, dialogue, ADS-C and handoff settings, the ADS-C from VATSIM status data, and the plugin downloads.
+- **vatSys plugin**: the plugin versions that controllers can download. See [Plugin downloads](#plugin-downloads).
 - **ACARS connections**: the connections to the ACARS networks, the default ADS-C reporting interval, and the message of the day for the aircraft. `Hoppie` is currently the only supported network type.
-- **Settings**: the branding, the operator details, the connection, dialogue, ADS-C and handoff settings, and the ADS-C from VATSIM status data.
 - **Administrators**: the administrators of the server.
 - **Plugin tokens**: the plugin tokens of each CID. Delete a token to disconnect the plugin that uses it.
 - **Logs**: the live log of the server.
 
-:::warning
-The privacy policy (`/privacy`) describes the software. The operator is responsible for the data on their server. Read the policy, and make sure that it agrees with the laws that apply to you and with the VATSIM policies, before you open the server to users.
-:::
+> [!WARNING]
+> The privacy policy (`/privacy`) describes the software. The operator is responsible for the data on their server. Read the policy, and make sure that it agrees with the laws that apply to you and with the VATSIM policies, before you open the server to users.
+
+## Plugin downloads
+
+Controllers can download the vatSys plugin from the home page of the server (`/`). The home page also shows the release notes of the plugin version.
+
+The server reads the list of releases from [GitHub](https://github.com/YuKitsune/CPDLCPlugin/releases) and keeps it in the database. It downloads a plugin zip from GitHub only when:
+
+- No plugin version is active. The server then downloads the newest stable release in the version range.
+- An administrator selects a version in Configuration → vatSys plugin.
+
+The server keeps the active plugin version in the database, and sends it to the controllers. It counts the downloads of each version.
+
+Set these values in Configuration → Settings:
+
+| Setting | Description |
+|---|---|
+| Plugin downloads | Turns the plugin downloads on or off. When they are off, the server does not read the releases from GitHub, and the home page does not show a download. |
+| Release check interval | The time between two reads of the release list. Default: 6 hours. |
+| Version range | The plugin versions that administrators can select, as a [NuGet version range](https://learn.microsoft.com/en-us/nuget/concepts/package-versioning#version-ranges), for example `[1.2.0, 2.0.0)`. Default: the versions with the same major version as the server. For a 0.x server, the minor version must also be the same. |

@@ -1,4 +1,5 @@
 using CPDLCServer.Infrastructure;
+using CPDLCServer.PluginReleases;
 using CPDLCServer.Settings;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -20,6 +21,11 @@ public class IndexModel : PageModel
     public ServerSettings Settings { get; set; } = new();
 
     public ServerSettings Defaults { get; } = new();
+
+    public string CurrentServerVersion => ServerVersion.Current.ToNormalizedString();
+
+    // The range that the server uses when the version range setting is empty
+    public string DefaultPluginVersionRange => PluginVersionRangeFormat.GetDefault(ServerVersion.Current).ToNormalizedString();
 
     // The branding without the image, for the banner preview
     public BrandingInfo Branding { get; private set; } = new(ServerSettings.DefaultServerName, null, false, 0);

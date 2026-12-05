@@ -1,0 +1,175 @@
+@page "/configuration/plugin"
+@model IndexModel
+@using CPDLCServer.PluginReleases
+@{
+    ViewData["Title"] = "vatSys plugin";
+}
+
+<h1 class="h3">vatSys plugin</h1>
+<p class="text-muted">
+    Controllers download the active plugin version from the <a href="/">home page</a>. The server reads the plugin
+    releases from <a href="@GitHubReleaseClient.RepositoryUrl/releases">GitHub</a>, and downloads a plugin zip only when
+    you select a version, or when no version is active.
+</p>
+
+@if (Model.StatusMessage is not null)
+{
+    <div class="alert alert-success" role="alert">@Model.StatusMessage</div>
+}
+
+@if (Model.ErrorMessage is not null)
+{
+    <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+}
+
+@if (!Model.DownloadsEnabled)
+{
+    <div class="alert alert-warning" role="alert">
+        Plugin downloads are turned off. The server does not read the releases from GitHub, and the home page does not
+        show a download. Turn them on in <a href="/configuration/settings">Settings</a>.
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header fw-semibold">Status</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Version range</dt>
+                    <dd class="col-sm-7">
+                        <code>@Model.Range.ToNormalizedString()</code>
+                        @if (Model.IsDefaultRange)
+                        {
+                            <div class="form-text mt-0">Default for server version @Model.CurrentServerVersion</div>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-5">Last check</dt>
+                    <dd class="col-sm-7">
+                        @(Model.Status.LastCheckedAt is { } lastCheckedAt ? lastCheckedAt.ToString("yyyy-MM-dd HH:mm") + " UTC" : "Not since the server started")
+                        @if (Model.Status.LastError is not null)
+                        {
+                            <div class="text-danger small">@Model.Status.LastError</div>
+                        }
+                    </dd>
+                </dl>
+
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    @if (Model.DownloadsEnabled)
+                    {
+                        <form method="post" asp-page-handler="Check">
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Check now</button>
+                        </form>
+                    }
+                    <a href="/configuration/settings" class="btn btn-sm btn-outline-secondary">Change the settings</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header fw-semibold">Active plugin</div>
+            <div class="card-body">
+                @if (Model.ActivePlugin is null)
+                {
+                    <p class="text-muted mb-0">No plugin version is active. Controllers cannot download the plugin.</p>
+                }
+                else
+                {
+                    @if (Model.IsActivePluginOutOfRange)
+                    {
+                        <div class="alert alert-warning" role="alert">
+                            The active version is not in the version range. Controllers can still download it. Select a
+                            version in the range below.
+                        </div>
+                    }
+
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5">Version</dt>
+                        <dd class="col-sm-7">@Model.ActivePlugin.Version</dd>
+
+                        <dt class="col-sm-5">Activated</dt>
+                        <dd class="col-sm-7">@Model.ActivePlugin.ActivatedAt.ToString("yyyy-MM-dd HH:mm") UTC</dd>
+
+                        <dt class="col-sm-5">Activated by</dt>
+                        <dd class="col-sm-7">@(Model.ActivePlugin.ActivatedByCid is { } cid ? $"CID {cid}" : "Automatic")</dd>
+                    </dl>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-3">
+    <div class="card-header fw-semibold">Releases</div>
+    <div class="card-body">
+        @if (Model.Releases.Length == 0)
+        {
+            <p class="text-muted mb-0">No releases. The server reads them from GitHub at the release check interval.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Version</th>
+                            <th>Published</th>
+                            <th class="text-end">Downloads</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var release in Model.Releases)
+                        {
+                            var isActive = Model.IsActive(release);
+                            var isInRange = Model.IsInRange(release);
+
+                            <tr>
+                                <td class="text-nowrap">
+                                    <a href="@GitHubReleaseClient.RepositoryUrl/releases/tag/@Uri.EscapeDataString(release.TagName)">@release.Version</a>
+                                    @if (release.IsPrerelease)
+                                    {
+                                        <span class="badge text-bg-warning">Pre-release</span>
+                                    }
+                                    @if (!isInRange)
+                                    {
+                                        <span class="badge text-bg-secondary">Not in range</span>
+                                    }
+                                </td>
+                                <td class="text-nowrap">@release.PublishedAt.ToString("yyyy-MM-dd")</td>
+                                <td class="text-end">@release.DownloadCount</td>
+                                <td class="text-end text-nowrap">
+                                    @if (isActive)
+                                    {
+                                        <span class="badge text-bg-success">Active</span>
+                                    }
+                                    else if (isInRange && Model.DownloadsEnabled)
+                                    {
+                                        <form method="post" asp-page-handler="Activate" class="d-inline"
+                                              onsubmit="return confirm('Download version @release.Version from GitHub and make it the active plugin?');">
+                                            <input type="hidden" name="version" value="@release.Version" />
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">Download and use</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="4" class="border-top-0 pt-0">
+                                    <details>
+                                        <summary class="small text-muted">Release notes</summary>
+                                        <div class="pt-2">
+                                            <partial name="_ReleaseNotes" model="release.Notes" />
+                                        </div>
+                                    </details>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
