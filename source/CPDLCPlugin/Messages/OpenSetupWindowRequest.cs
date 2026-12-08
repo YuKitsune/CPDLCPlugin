@@ -15,7 +15,7 @@ public class OpenSetupWindowRequestHandler(
     PluginConfiguration pluginConfiguration,
     IMediator mediator,
     Plugin plugin,
-    IErrorReporter errorReporter,
+    IErrorWindow errorWindow,
     AuthenticationStore authenticationStore,
     IGuiInvoker guiInvoker,
     WindowEvents windowEvents)
@@ -34,7 +34,7 @@ public class OpenSetupWindowRequestHandler(
                 var isConnected = plugin.ConnectionManager?.IsConnected ?? false;
                 var viewModel = new SetupViewModel(
                     mediator,
-                    errorReporter,
+                    errorWindow,
                     windowHandle,
                     authenticationStore,
                     guiInvoker,

@@ -71,6 +71,7 @@
 
             <Grid Width="80" Height="24">
                 <TextBox x:Name="CallsignTextBox"
+                         Height="24"
                          CharacterCasing="Upper"
                          Text="{Binding Callsign, UpdateSourceTrigger=PropertyChanged}"
                          VerticalContentAlignment="Center"
@@ -97,7 +98,7 @@
         </StackPanel>
 
         <!-- Divider -->
-        <toolboxControls:BeveledLine Grid.Row="1" Height="{x:Static toolboxControls:Bevel.LineWidth}" Orientation="Horizontal" Flipped="true"/>
+        <Separator Grid.Row="1" Style="{StaticResource RaisedSeparatorStyle}"/>
 
         <!-- Period Details -->
         <Grid Grid.Row="2" Margin="16">
@@ -137,7 +138,7 @@
                    StaysOpen="False"
                    AllowsTransparency="True">
                 <Border Background="{toolbox:VatSysColour WindowBackground}">
-                    <toolboxControls:BeveledBorder BorderThickness="{x:Static toolboxControls:Bevel.BorderThickness}" BevelType="Outline">
+                    <Border Style="{StaticResource OutlineBorderStyle}">
                         <StackPanel>
                             <Button Content="DEF"
                                     Command="{Binding SelectPeriodCommand}"
@@ -154,12 +155,14 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
 
-                            <toolboxControls:TextInput x:Name="CustomPeriodInput"
-                                                       MaxCharacters="2"
-                                                       DigitsOnly="True"
-                                                       KeyDown="CustomPeriodInput_KeyDown"/>
+                            <TextBox x:Name="CustomPeriodInput"
+                                     MaxLength="2"
+                                     Height="24"
+                                     PreviewTextInput="CustomPeriodInput_PreviewTextInput"
+                                     DataObject.Pasting="CustomPeriodInput_Pasting"
+                                     KeyDown="CustomPeriodInput_KeyDown"/>
                         </StackPanel>
-                    </toolboxControls:BeveledBorder>
+                    </Border>
                 </Border>
             </Popup>
 

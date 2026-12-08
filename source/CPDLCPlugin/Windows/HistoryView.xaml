@@ -42,6 +42,7 @@
 
             <Grid Grid.Column="1" Width="120" Height="32">
                 <TextBox x:Name="CallsignTextBox"
+                         Height="32"
                          CharacterCasing="Upper"
                          Text="{Binding Callsign, UpdateSourceTrigger=PropertyChanged}"
                          VerticalContentAlignment="Center"
@@ -55,7 +56,7 @@
             </Grid>
         </Grid>
 
-        <toolboxControls:BeveledBorder Grid.Row="1" BorderThickness="{x:Static toolboxControls:Bevel.BorderThickness}" BevelType="Sunken">
+        <Border Grid.Row="1" Style="{StaticResource SunkenBorderStyle}">
             
             <Grid>
                 
@@ -186,6 +187,6 @@
                     </ItemsControl>
                 </ScrollViewer>
             </Grid>
-        </toolboxControls:BeveledBorder>
+        </Border>
     </Grid>
 </UserControl>

@@ -15,7 +15,7 @@ public class OpenHistoryWindowRequestHandler(
     WindowManager windowManager,
     PluginConfiguration pluginConfiguration,
     DialogueStore dialogueStore,
-    IErrorReporter errorReporter,
+    IErrorWindow errorWindow,
     IGuiInvoker guiInvoker,
     WindowEvents windowEvents)
     : IRequestHandler<OpenHistoryWindowRequest>
@@ -33,7 +33,7 @@ public class OpenHistoryWindowRequestHandler(
                     pluginConfiguration,
                     dialogueStore,
                     guiInvoker,
-                    errorReporter,
+                    errorWindow,
                     request.Callsign);
 
                 return new HistoryView(viewModel, windowHandle);

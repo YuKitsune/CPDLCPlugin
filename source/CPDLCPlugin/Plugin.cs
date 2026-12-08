@@ -44,7 +44,7 @@ public class Plugin : ILabelPlugin, IStripPlugin, IRecipient<DialogueChangedNoti
     readonly TextStatusLabelItemProvider _textStatusProvider;
     readonly ColourCache _colourCache;
 
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
     readonly WorkQueue _workQueue;
 
     // 1 if a rebuild of the CPDLC status label items is in the work queue, and 0 if not
@@ -75,9 +75,9 @@ public class Plugin : ILabelPlugin, IStripPlugin, IRecipient<DialogueChangedNoti
         _configuration = configuration;
         ConfigureServices(configuration);
 
-        _errorReporter = ServiceProvider.GetRequiredService<IErrorReporter>();
+        _errorWindow = ServiceProvider.GetRequiredService<IErrorWindow>();
         _workQueue = ServiceProvider.GetRequiredService<WorkQueue>();
-        _textStatusProvider = new TextStatusLabelItemProvider(_colourCache, _errorReporter);
+        _textStatusProvider = new TextStatusLabelItemProvider(_colourCache, _errorWindow);
 
         EnsureDpiAwareness();
 
@@ -118,7 +118,7 @@ public class Plugin : ILabelPlugin, IStripPlugin, IRecipient<DialogueChangedNoti
 
         ServiceProvider = new ServiceCollection()
             .AddLogging(builder => builder.AddSerilog(logger))
-            .AddErrorReporter(Name)
+            .AddErrorWindow(Name)
             .AddWindowManager()
             .AddWorkQueue()
             .AddPluginMessenger(MailboxName)
@@ -170,7 +170,7 @@ public class Plugin : ILabelPlugin, IStripPlugin, IRecipient<DialogueChangedNoti
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex, "Cannot set the DPI awareness of vatSys");
+            _errorWindow.Show($"Cannot set the DPI awareness of vatSys: {ex.Message}");
         }
     }
 
@@ -186,7 +186,7 @@ public class Plugin : ILabelPlugin, IStripPlugin, IRecipient<DialogueChangedNoti
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex, "Cannot receive the messages from other plugins");
+            _errorWindow.Show($"Cannot receive the messages from other plugins: {ex.Message}");
         }
     }
 
@@ -198,7 +198,7 @@ public class Plugin : ILabelPlugin, IStripPlugin, IRecipient<DialogueChangedNoti
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex, "Cannot show ADS-C tracks on the ASD");
+            _errorWindow.Show($"Cannot show ADS-C tracks on the ASD: {ex.Message}");
         }
     }
 
@@ -206,11 +206,11 @@ public class Plugin : ILabelPlugin, IStripPlugin, IRecipient<DialogueChangedNoti
     {
         try
         {
-            FakeAdscReportPatch.Apply(SendFakeAdscReport, _errorReporter);
+            FakeAdscReportPatch.Apply(SendFakeAdscReport, _errorWindow);
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex, "Cannot use fake ADS-C reports");
+            _errorWindow.Show($"Cannot use fake ADS-C reports: {ex.Message}");
         }
     }
 
@@ -288,7 +288,7 @@ public class Plugin : ILabelPlugin, IStripPlugin, IRecipient<DialogueChangedNoti
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -311,7 +311,7 @@ public class Plugin : ILabelPlugin, IStripPlugin, IRecipient<DialogueChangedNoti
                 }
                 catch (Exception ex)
                 {
-                    _errorReporter.ReportError(ex);
+                    _errorWindow.Show(ex.Message);
                 }
             }
         });
@@ -506,12 +506,12 @@ public class Plugin : ILabelPlugin, IStripPlugin, IRecipient<DialogueChangedNoti
 
             if (!status.IsInstalled)
             {
-                _errorReporter.ReportError(new InvalidOperationException("CPDLC Label and Strip items must be installed. Please install them from the CPDLC menu."));
+                _errorWindow.Show("CPDLC Label and Strip items must be installed. Please install them from the CPDLC menu.");
             }
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex, "Failed to verify Labels.xml/Strips.xml installation");
+            _errorWindow.Show($"Failed to verify Labels.xml/Strips.xml installation: {ex.Message}");
         }
     }
 
@@ -540,7 +540,7 @@ public class Plugin : ILabelPlugin, IStripPlugin, IRecipient<DialogueChangedNoti
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex, "Failed to install label & strip items");
+            _errorWindow.Show($"Failed to install label & strip items: {ex.Message}");
         }
     }
 
@@ -576,7 +576,7 @@ public class Plugin : ILabelPlugin, IStripPlugin, IRecipient<DialogueChangedNoti
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex, "Failed to uninstall label & strip items");
+            _errorWindow.Show($"Failed to uninstall label & strip items: {ex.Message}");
         }
     }
 
@@ -648,7 +648,7 @@ public class Plugin : ILabelPlugin, IStripPlugin, IRecipient<DialogueChangedNoti
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -670,7 +670,7 @@ public class Plugin : ILabelPlugin, IStripPlugin, IRecipient<DialogueChangedNoti
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex, "Failed to generate custom label item");
+            _errorWindow.Show($"Failed to generate custom label item: {ex.Message}");
         }
 
         return null;
@@ -692,7 +692,7 @@ public class Plugin : ILabelPlugin, IStripPlugin, IRecipient<DialogueChangedNoti
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex, "Failed to generate custom strip item");
+            _errorWindow.Show($"Failed to generate custom strip item: {ex.Message}");
         }
 
         return null;
@@ -726,7 +726,7 @@ public class Plugin : ILabelPlugin, IStripPlugin, IRecipient<DialogueChangedNoti
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -738,7 +738,7 @@ public class Plugin : ILabelPlugin, IStripPlugin, IRecipient<DialogueChangedNoti
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -771,7 +771,7 @@ public class Plugin : ILabelPlugin, IStripPlugin, IRecipient<DialogueChangedNoti
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 }

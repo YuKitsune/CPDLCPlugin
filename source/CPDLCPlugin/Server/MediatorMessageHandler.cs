@@ -5,7 +5,7 @@ using vatSysToolbox;
 
 namespace CPDLCPlugin.Server;
 
-public class MediatorMessageHandler(IMediator mediator, IErrorReporter errorReporter) : IDownlinkHandlerDelegate
+public class MediatorMessageHandler(IMediator mediator, IErrorWindow errorWindow) : IDownlinkHandlerDelegate
 {
     int _isDisconnecting;
 
@@ -21,7 +21,7 @@ public class MediatorMessageHandler(IMediator mediator, IErrorReporter errorRepo
         }
         catch (Exception ex)
         {
-            errorReporter.ReportError(ex, "Failed to handle DialogueChanged notification");
+            errorWindow.Show($"Failed to handle DialogueChanged notification: {ex.Message}");
         }
     }
 
@@ -37,7 +37,7 @@ public class MediatorMessageHandler(IMediator mediator, IErrorReporter errorRepo
         }
         catch (Exception ex)
         {
-            errorReporter.ReportError(ex, "Failed to handle AircraftConnectionUpdated notification");
+            errorWindow.Show($"Failed to handle AircraftConnectionUpdated notification: {ex.Message}");
         }
     }
 
@@ -53,7 +53,7 @@ public class MediatorMessageHandler(IMediator mediator, IErrorReporter errorRepo
         }
         catch (Exception ex)
         {
-            errorReporter.ReportError(ex, "Failed to handle AircraftConnectionRemoved notification");
+            errorWindow.Show($"Failed to handle AircraftConnectionRemoved notification: {ex.Message}");
         }
     }
 
@@ -69,7 +69,7 @@ public class MediatorMessageHandler(IMediator mediator, IErrorReporter errorRepo
         }
         catch (Exception ex)
         {
-            errorReporter.ReportError(ex, "Failed to handle AcarsStationsUpdated notification");
+            errorWindow.Show($"Failed to handle AcarsStationsUpdated notification: {ex.Message}");
         }
     }
 
@@ -85,7 +85,7 @@ public class MediatorMessageHandler(IMediator mediator, IErrorReporter errorRepo
         }
         catch (Exception ex)
         {
-            errorReporter.ReportError(ex, "Failed to handle AdscContractUpdated notification");
+            errorWindow.Show($"Failed to handle AdscContractUpdated notification: {ex.Message}");
         }
     }
 
@@ -101,7 +101,7 @@ public class MediatorMessageHandler(IMediator mediator, IErrorReporter errorRepo
         }
         catch (Exception ex)
         {
-            errorReporter.ReportError(ex, "Failed to handle AdscContractRemoved notification");
+            errorWindow.Show($"Failed to handle AdscContractRemoved notification: {ex.Message}");
         }
     }
 
@@ -117,7 +117,7 @@ public class MediatorMessageHandler(IMediator mediator, IErrorReporter errorRepo
         }
         catch (Exception ex)
         {
-            errorReporter.ReportError(ex, "Failed to handle AdscReportReceived notification");
+            errorWindow.Show($"Failed to handle AdscReportReceived notification: {ex.Message}");
         }
     }
 
@@ -133,13 +133,13 @@ public class MediatorMessageHandler(IMediator mediator, IErrorReporter errorRepo
         }
         catch (Exception ex)
         {
-            errorReporter.ReportError(ex, "Failed to handle AdscReportExpired notification");
+            errorWindow.Show($"Failed to handle AdscReportExpired notification: {ex.Message}");
         }
     }
 
     public void Error(Exception error)
     {
-        errorReporter.ReportError(error, "Error from SignalR connection");
+        errorWindow.Show($"Error from SignalR connection: {error.Message}");
         if (Interlocked.CompareExchange(ref _isDisconnecting, 1, 0) == 0)
         {
             _ = DisconnectAsync();
@@ -154,7 +154,7 @@ public class MediatorMessageHandler(IMediator mediator, IErrorReporter errorRepo
         }
         catch (Exception ex)
         {
-            errorReporter.ReportError(ex, "Failed to disconnect after SignalR error");
+            errorWindow.Show($"Failed to disconnect after SignalR error: {ex.Message}");
         }
         finally
         {

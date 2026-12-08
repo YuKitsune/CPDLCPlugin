@@ -20,7 +20,7 @@ public class UpdateNextDataAuthorityRequestHandlerTests
     static readonly DateTimeOffset Now = new(2026, 10, 17, 10, 0, 0, TimeSpan.Zero);
 
     readonly IServerConnection _serverConnection = Substitute.For<IServerConnection>();
-    readonly IErrorReporter _errorReporter = Substitute.For<IErrorReporter>();
+    readonly IErrorWindow _errorWindow = Substitute.For<IErrorWindow>();
     readonly AircraftConnectionStore _aircraftConnectionStore = new();
     readonly AcarsStationStore _acarsStationStore = new();
 
@@ -198,7 +198,7 @@ public class UpdateNextDataAuthorityRequestHandlerTests
         await handler.Handle(request, CancellationToken.None);
 
         // Assert
-        _errorReporter.Received(1).ReportError(Arg.Any<Exception>());
+        _errorWindow.Received(1).Show(Arg.Any<string>());
         Assert.IsType<ErrorNextDataAuthorityInfo>(aircraft.NextDataAuthorityInfo);
     }
 
@@ -329,7 +329,7 @@ public class UpdateNextDataAuthorityRequestHandlerTests
                 new AtsuCodeMapping { AtsuCode = "YBBB", Sectors = [BrisbaneSector, AustraliaSectorGroup] },
                 new AtsuCodeMapping { AtsuCode = "YMMM", Sectors = [MelbourneSector] },
                 new AtsuCodeMapping { AtsuCode = "NZZO", Sectors = [AucklandSector] }),
-            _errorReporter,
+            _errorWindow,
             Logger.None);
     }
 
