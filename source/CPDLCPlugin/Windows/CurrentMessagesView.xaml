@@ -28,7 +28,7 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <toolboxControls:BeveledBorder BorderThickness="{x:Static toolboxControls:Bevel.BorderThickness}" BevelType="Sunken">
+    <Border Style="{StaticResource SunkenBorderStyle}">
         <Grid>
             <!-- Action Popup -->
             <Popup x:Name="ActionPopup"
@@ -178,5 +178,5 @@
                 </ItemsControl>
             </ScrollViewer>
         </Grid>
-    </toolboxControls:BeveledBorder>
+    </Border>
 </UserControl>

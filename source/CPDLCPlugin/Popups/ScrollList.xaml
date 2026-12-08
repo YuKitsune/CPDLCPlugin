@@ -31,9 +31,7 @@
                         The items are in a sunken bevel with padding, the same as in vatSys.
                         The padding is outside of the scroll viewer, so it does not scroll with the items.
                     -->
-                    <controls:BeveledBorder Grid.Column="0"
-                                            BevelType="Sunken"
-                                            BorderThickness="{x:Static controls:Bevel.BorderThickness}">
+                    <Border Grid.Column="0" Style="{StaticResource SunkenBorderStyle}">
                         <Border Background="{toolbox:VatSysColour WindowBackground}"
                                 Padding="{x:Static popups:ScrollList.ListPadding}">
                             <!-- The items panel is the direct content of the scroll viewer, so the offset is a number of items -->
@@ -45,7 +43,7 @@
                                 <ItemsPresenter/>
                             </ScrollViewer>
                         </Border>
-                    </controls:BeveledBorder>
+                    </Border>
 
                     <controls:CustomScrollBar Grid.Column="1"
                                               Width="{x:Static popups:ScrollList.ScrollBarWidth}"

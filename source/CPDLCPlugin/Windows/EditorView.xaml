@@ -198,7 +198,7 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <toolboxControls:BeveledLine Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="5" Height="2"/>
+            <Separator Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="5"/>
 
             <!-- Delay Response section -->
             <Grid Grid.Row="1" Grid.Column="0">
@@ -215,7 +215,7 @@
                 </WrapPanel>
             </Grid>
 
-            <toolboxControls:BeveledLine Grid.Row="1" Grid.Column="1" Width="2" Orientation="Vertical"/>
+            <Separator Grid.Row="1" Grid.Column="1" toolboxControls:Bevel.Orientation="Vertical"/>
 
             <!-- To Editor section -->
             <Grid Grid.Row="1" Grid.Column="2">
@@ -231,7 +231,7 @@
                 </WrapPanel>
             </Grid>
 
-            <toolboxControls:BeveledLine Grid.Row="1" Grid.Column="3" Width="2" Orientation="Vertical"/>
+            <Separator Grid.Row="1" Grid.Column="3" toolboxControls:Bevel.Orientation="Vertical"/>
 
             <!-- Unable section -->
             <Grid Grid.Row="1" Grid.Column="4">
@@ -248,7 +248,7 @@
                 </WrapPanel>
             </Grid>
 
-            <toolboxControls:BeveledLine Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="5" Height="2"/>
+            <Separator Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="5"/>
         </Grid>
 
         <!-- Class Elements Display Area -->
@@ -334,10 +334,9 @@
             </ItemsControl>
 
             <!-- Message Elements -->
-            <toolboxControls:BeveledBorder
+            <Border
                 Grid.Column="1"
-                BevelType="Sunken"
-                BorderThickness="{x:Static toolboxControls:Bevel.BorderThickness}"
+                Style="{StaticResource SunkenBorderStyle}"
                 Focusable="False">
                 <ItemsControl
                     ItemsSource="{Binding UplinkMessageElements}"
@@ -426,6 +425,7 @@
                                                     MaxLength="{Binding MaxLength}"
                                                     CharacterCasing="Upper"
                                                     MinWidth="60"
+                                                    Height="Auto"
                                                     VerticalContentAlignment="Center"/>
                                             </Grid>
                                         </DataTemplate>
@@ -435,7 +435,7 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-            </toolboxControls:BeveledBorder>
+            </Border>
         </Grid>
 
         <!-- Action Buttons -->
