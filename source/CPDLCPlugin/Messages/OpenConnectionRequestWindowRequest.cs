@@ -14,7 +14,7 @@ public class OpenConnectionRequestWindowRequestHandler(
     PluginConfiguration pluginConfiguration,
     IMediator mediator,
     Plugin plugin,
-    IErrorReporter errorReporter)
+    IErrorWindow errorWindow)
     : IRequestHandler<OpenConnectionRequestWindowRequest>
 {
     public Task Handle(OpenConnectionRequestWindowRequest request, CancellationToken cancellationToken)
@@ -30,7 +30,7 @@ public class OpenConnectionRequestWindowRequestHandler(
                 var currentStationIdentifier = plugin.ConnectionManager?.StationIdentifier;
                 var viewModel = new ConnectionRequestViewModel(
                     mediator,
-                    errorReporter,
+                    errorWindow,
                     windowHandle,
                     request.Callsign,
                     pluginConfiguration.Stations,

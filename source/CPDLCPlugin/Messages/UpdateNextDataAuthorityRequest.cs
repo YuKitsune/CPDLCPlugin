@@ -15,7 +15,7 @@ public class UpdateNextDataAuthorityRequestHandler(
     AircraftConnectionStore aircraftConnectionStore,
     AcarsStationStore acarsStationStore,
     PluginConfiguration configuration,
-    IErrorReporter errorReporter,
+    IErrorWindow errorWindow,
     ILogger logger)
     : IRequestHandler<UpdateNextDataAuthorityRequest>
 {
@@ -58,8 +58,8 @@ public class UpdateNextDataAuthorityRequestHandler(
                     request.Callsign,
                     errorInfo.ErrorMessage);
 
-                errorReporter.ReportError(
-                    new Exception($"Cannot calculate next data authority for {request.Callsign}: {errorInfo.ErrorMessage}"));
+                errorWindow.Show(
+                    $"Cannot calculate next data authority for {request.Callsign}: {errorInfo.ErrorMessage}");
             }
 
             ourAircraft.SetNextDataAuthorityInfo(newInfo);

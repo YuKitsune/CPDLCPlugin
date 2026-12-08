@@ -28,7 +28,7 @@ public partial class EditorViewModel : ObservableObject, IRecipient<DialogueChan
     readonly SuspendedMessageStore _suspendedMessageStore;
     readonly IFlightDataProvider _flightDataProvider;
     readonly IMediator _mediator;
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
     readonly IGuiInvoker _guiInvoker;
     readonly IWindowHandle _windowHandle;
     readonly ILogger _logger;
@@ -122,7 +122,7 @@ public partial class EditorViewModel : ObservableObject, IRecipient<DialogueChan
         SuspendedMessageStore suspendedMessageStore,
         IFlightDataProvider flightDataProvider,
         IMediator mediator,
-        IErrorReporter errorReporter,
+        IErrorWindow errorWindow,
         IGuiInvoker guiInvoker,
         IWindowHandle windowHandle,
         ILogger logger)
@@ -132,7 +132,7 @@ public partial class EditorViewModel : ObservableObject, IRecipient<DialogueChan
         _suspendedMessageStore = suspendedMessageStore;
         _flightDataProvider = flightDataProvider;
         _mediator = mediator;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
         _guiInvoker = guiInvoker;
         _windowHandle = windowHandle;
         _logger = logger;
@@ -243,7 +243,7 @@ public partial class EditorViewModel : ObservableObject, IRecipient<DialogueChan
         }
         catch (Exception exception)
         {
-            _errorReporter.ReportError(exception, "Error");
+            _errorWindow.Show(exception.Message);
         }
     }
 
@@ -268,7 +268,7 @@ public partial class EditorViewModel : ObservableObject, IRecipient<DialogueChan
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -286,7 +286,7 @@ public partial class EditorViewModel : ObservableObject, IRecipient<DialogueChan
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -299,7 +299,7 @@ public partial class EditorViewModel : ObservableObject, IRecipient<DialogueChan
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -317,7 +317,7 @@ public partial class EditorViewModel : ObservableObject, IRecipient<DialogueChan
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -335,7 +335,7 @@ public partial class EditorViewModel : ObservableObject, IRecipient<DialogueChan
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -383,7 +383,7 @@ public partial class EditorViewModel : ObservableObject, IRecipient<DialogueChan
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -403,7 +403,7 @@ public partial class EditorViewModel : ObservableObject, IRecipient<DialogueChan
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -424,7 +424,7 @@ public partial class EditorViewModel : ObservableObject, IRecipient<DialogueChan
             return;
 
         templatePart.Value = null;
-        _errorReporter.ReportError(new FormatException(error));
+        _errorWindow.Show(error);
     }
 
     [RelayCommand]
@@ -459,7 +459,7 @@ public partial class EditorViewModel : ObservableObject, IRecipient<DialogueChan
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -491,7 +491,7 @@ public partial class EditorViewModel : ObservableObject, IRecipient<DialogueChan
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -603,7 +603,7 @@ public partial class EditorViewModel : ObservableObject, IRecipient<DialogueChan
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -807,7 +807,7 @@ public partial class EditorViewModel : ObservableObject, IRecipient<DialogueChan
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 

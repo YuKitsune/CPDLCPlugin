@@ -16,20 +16,20 @@ public partial class HistoryViewModel : ObservableObject,
     readonly PluginConfiguration _configuration;
     readonly DialogueStore _dialogueStore;
     readonly IGuiInvoker _guiInvoker;
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
     bool _disposed;
 
     public HistoryViewModel(
         PluginConfiguration configuration,
         DialogueStore dialogueStore,
         IGuiInvoker guiInvoker,
-        IErrorReporter errorReporter,
+        IErrorWindow errorWindow,
         string? initialCallsign = null)
     {
         _configuration = configuration;
         _dialogueStore = dialogueStore;
         _guiInvoker = guiInvoker;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
 
         _callsign = initialCallsign ?? string.Empty;
 
@@ -80,7 +80,7 @@ public partial class HistoryViewModel : ObservableObject,
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -101,7 +101,7 @@ public partial class HistoryViewModel : ObservableObject,
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -127,7 +127,7 @@ public partial class HistoryViewModel : ObservableObject,
             }
             catch (Exception ex)
             {
-                _errorReporter.ReportError(ex);
+                _errorWindow.Show(ex.Message);
             }
         });
     }
@@ -154,7 +154,7 @@ public partial class HistoryViewModel : ObservableObject,
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 

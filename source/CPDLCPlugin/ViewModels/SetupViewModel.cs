@@ -15,7 +15,7 @@ public partial class SetupViewModel : ObservableObject,
     IRecipient<AuthenticationChangedNotification>
 {
     readonly IMediator _mediator;
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
     readonly IWindowHandle _windowHandle;
     readonly AuthenticationStore _authenticationStore;
     readonly IGuiInvoker _guiInvoker;
@@ -33,7 +33,7 @@ public partial class SetupViewModel : ObservableObject,
 
     public SetupViewModel(
         IMediator mediator,
-        IErrorReporter errorReporter,
+        IErrorWindow errorWindow,
         IWindowHandle windowHandle,
         AuthenticationStore authenticationStore,
         IGuiInvoker guiInvoker,
@@ -43,7 +43,7 @@ public partial class SetupViewModel : ObservableObject,
         bool connected)
     {
         _mediator = mediator;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
         _windowHandle = windowHandle;
         _authenticationStore = authenticationStore;
         _guiInvoker = guiInvoker;
@@ -75,7 +75,7 @@ public partial class SetupViewModel : ObservableObject,
         }
         catch (Exception e)
         {
-            _errorReporter.ReportError(e);
+            _errorWindow.Show(e.Message);
         }
     }
 
@@ -104,7 +104,7 @@ public partial class SetupViewModel : ObservableObject,
         }
         catch (Exception e)
         {
-            _errorReporter.ReportError(e);
+            _errorWindow.Show(e.Message);
         }
         finally
         {

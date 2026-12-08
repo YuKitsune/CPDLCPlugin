@@ -10,7 +10,7 @@ namespace CPDLCPlugin.ViewModels;
 public partial class ConnectionRequestViewModel : ObservableObject
 {
     readonly IMediator _mediator;
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
     readonly IWindowHandle _windowHandle;
 
     [ObservableProperty] string callsign;
@@ -27,14 +27,14 @@ public partial class ConnectionRequestViewModel : ObservableObject
 
     public ConnectionRequestViewModel(
         IMediator mediator,
-        IErrorReporter errorReporter,
+        IErrorWindow errorWindow,
         IWindowHandle windowHandle,
         string callsign,
         string[] availableStationIdentifiers,
         string selectedStationIdentifier)
     {
         _mediator = mediator;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
         _windowHandle = windowHandle;
         Callsign = callsign;
         AvailableStationIdentifiers = availableStationIdentifiers;
@@ -51,7 +51,7 @@ public partial class ConnectionRequestViewModel : ObservableObject
         }
         catch (Exception e)
         {
-            _errorReporter.ReportError(e);
+            _errorWindow.Show(e.Message);
         }
     }
 

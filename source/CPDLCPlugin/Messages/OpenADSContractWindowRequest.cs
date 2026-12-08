@@ -16,7 +16,7 @@ public class OpenADSContractWindowRequestHandler(
     AdscReportStore adscReportStore,
     IMediator mediator,
     IGuiInvoker guiInvoker,
-    IErrorReporter errorReporter,
+    IErrorWindow errorWindow,
     WindowEvents windowEvents,
     ILogger logger)
     : IRequestHandler<OpenADSContractWindowRequest>
@@ -43,7 +43,7 @@ public class OpenADSContractWindowRequestHandler(
                     adscReportStore,
                     mediator,
                     guiInvoker,
-                    errorReporter,
+                    errorWindow,
                     request.Callsign);
 
                 return new ADSContractView(viewModel);

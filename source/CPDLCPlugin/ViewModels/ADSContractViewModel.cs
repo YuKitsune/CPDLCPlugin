@@ -21,7 +21,7 @@ public partial class ADSContractViewModel : ObservableObject,
     readonly AdscReportStore _adscReportStore;
     readonly IMediator _mediator;
     readonly IGuiInvoker _guiInvoker;
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
     bool _disposed;
 
     public ADSContractViewModel(
@@ -30,7 +30,7 @@ public partial class ADSContractViewModel : ObservableObject,
         AdscReportStore adscReportStore,
         IMediator mediator,
         IGuiInvoker guiInvoker,
-        IErrorReporter errorReporter,
+        IErrorWindow errorWindow,
         string? initialCallsign = null)
     {
         _plugin = plugin;
@@ -38,7 +38,7 @@ public partial class ADSContractViewModel : ObservableObject,
         _adscReportStore = adscReportStore;
         _mediator = mediator;
         _guiInvoker = guiInvoker;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
 
         _callsign = initialCallsign ?? string.Empty;
 
@@ -61,7 +61,7 @@ public partial class ADSContractViewModel : ObservableObject,
         _adscReportStore = null!;
         _mediator = null!;
         _guiInvoker = null!;
-        _errorReporter = null!;
+        _errorWindow = null!;
 
         _callsign = "QFA123AB";
         CurrentPeriodMinutes = 60;
@@ -127,7 +127,7 @@ public partial class ADSContractViewModel : ObservableObject,
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -156,7 +156,7 @@ public partial class ADSContractViewModel : ObservableObject,
             var period = minutes ?? DefaultPeriod;
             if (period is null)
             {
-                _errorReporter.ReportError(new InvalidOperationException($"The default period for {Callsign} is not known, because {Callsign} has no ADS-C contract. Select a period."));
+                _errorWindow.Show($"The default period for {Callsign} is not known, because {Callsign} has no ADS-C contract. Select a period.");
                 return;
             }
 
@@ -164,7 +164,7 @@ public partial class ADSContractViewModel : ObservableObject,
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -173,7 +173,7 @@ public partial class ADSContractViewModel : ObservableObject,
     {
         if (!int.TryParse(text, out var minutes) || minutes < 1)
         {
-            _errorReporter.ReportError(new ArgumentException($"Period must be 1 to 99 minutes: {text}"));
+            _errorWindow.Show($"Period must be 1 to 99 minutes: {text}");
             return;
         }
 
@@ -192,7 +192,7 @@ public partial class ADSContractViewModel : ObservableObject,
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -206,7 +206,7 @@ public partial class ADSContractViewModel : ObservableObject,
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -252,7 +252,7 @@ public partial class ADSContractViewModel : ObservableObject,
             }
             catch (Exception ex)
             {
-                _errorReporter.ReportError(ex);
+                _errorWindow.Show(ex.Message);
             }
         });
     }

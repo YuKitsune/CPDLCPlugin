@@ -17,7 +17,7 @@ public class OpenEditorWindowRequestHandler(
     DialogueStore dialogueStore,
     SuspendedMessageStore suspendedMessageStore,
     IFlightDataProvider flightDataProvider,
-    IErrorReporter errorReporter,
+    IErrorWindow errorWindow,
     IGuiInvoker guiInvoker,
     ILogger logger)
     : IRequestHandler<OpenEditorWindowRequest>
@@ -40,7 +40,7 @@ public class OpenEditorWindowRequestHandler(
                     suspendedMessageStore,
                     flightDataProvider,
                     mediator,
-                    errorReporter,
+                    errorWindow,
                     guiInvoker,
                     windowHandle,
                     logger);
