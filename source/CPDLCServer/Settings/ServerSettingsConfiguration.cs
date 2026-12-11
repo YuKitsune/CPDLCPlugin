@@ -22,6 +22,5 @@ public class ServerSettingsConfiguration : IEntityTypeConfiguration<ServerSettin
         builder.Property(s => s.Motd).HasMaxLength(ServerSettings.MaxMotdLength);
         builder.Property(s => s.OperatorName).HasMaxLength(ServerSettings.MaxOperatorNameLength);
         builder.Property(s => s.PrivacyContact).HasMaxLength(ServerSettings.MaxPrivacyContactLength);
-        builder.Property(s => s.PluginVersionRange).HasMaxLength(ServerSettings.MaxPluginVersionRangeLength);
     }
 }

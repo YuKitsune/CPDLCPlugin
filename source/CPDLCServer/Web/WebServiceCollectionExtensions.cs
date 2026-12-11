@@ -19,9 +19,6 @@ public static class WebServiceCollectionExtensions
             options.Conventions.AllowAnonymousToPage("/Setup/Index");
             options.Conventions.AllowAnonymousToPage("/Privacy");
 
-            // Controllers download the plugin from the home page
-            options.Conventions.AllowAnonymousToPage("/Index");
-
             // Controllers are not administrators, so the plugin login page does its own check
             options.Conventions.AllowAnonymousToPage("/Plugin/Authorize");
         });

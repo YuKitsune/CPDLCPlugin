@@ -447,9 +447,6 @@ class Build : FalloutBuild
             unblockDllsScript.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
             PluginDocsOutputPath.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
 
-            // The CPDLC server reads the version from this file
-            File.WriteAllText(PluginPackageDirectory / "version.txt", GetSemanticVersion());
-
             if (PluginZipPath.FileExists())
                 PluginZipPath.DeleteFile();
 

@@ -7,7 +7,6 @@ using CPDLCServer.Cpdlc;
 using CPDLCServer.Infrastructure;
 using CPDLCServer.Logging;
 using CPDLCServer.Persistence;
-using CPDLCServer.PluginReleases;
 using CPDLCServer.Security;
 using CPDLCServer.Settings;
 using CPDLCServer.Setup;
@@ -54,7 +53,6 @@ builder.Services
     .AddCpdlc()
     .AddAdsContracts()
     .AddVatsimStatus()
-    .AddPluginReleases()
     .AddWeb();
 
 var app = builder.Build();
@@ -92,7 +90,6 @@ app.MapPluginEndpoints();
 app.MapGet("/logs/stream", LogStreamEndpoint.Handle).RequireAuthorization(AdministratorRequirement.PolicyName);
 app.MapGet("/health", () => Results.Ok());
 app.MapGet("/branding/banner", BannerEndpoint.Handle);
-app.MapGet("/download/plugin", PluginDownloadEndpoint.Handle);
 
 app.Run();
 return;

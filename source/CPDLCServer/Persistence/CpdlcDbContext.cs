@@ -7,7 +7,6 @@ using CPDLCServer.Cpdlc.Connections;
 using CPDLCServer.Cpdlc.Dialogues;
 using CPDLCServer.Cpdlc.Downlinks;
 using CPDLCServer.Cpdlc.Uplinks;
-using CPDLCServer.PluginReleases;
 using CPDLCServer.Settings;
 using Microsoft.EntityFrameworkCore;
 
@@ -31,8 +30,6 @@ public class CpdlcDbContext(DbContextOptions options) : DbContext(options)
     public DbSet<AcarsConnectionSettings> AcarsConnections => Set<AcarsConnectionSettings>();
     public DbSet<Administrator> Administrators => Set<Administrator>();
     public DbSet<PluginToken> PluginTokens => Set<PluginToken>();
-    public DbSet<PluginRelease> PluginReleases => Set<PluginRelease>();
-    public DbSet<ActivePlugin> ActivePlugin => Set<ActivePlugin>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -64,8 +61,6 @@ public class CpdlcDbContext(DbContextOptions options) : DbContext(options)
         modelBuilder.ApplyConfiguration(new AcarsConnectionSettingsConfiguration());
         modelBuilder.ApplyConfiguration(new AdministratorConfiguration());
         modelBuilder.ApplyConfiguration(new PluginTokenConfiguration());
-        modelBuilder.ApplyConfiguration(new PluginReleaseConfiguration());
-        modelBuilder.ApplyConfiguration(new ActivePluginConfiguration());
 
         // The messages have no version. A change to a message is a change to its dialogue (see SaveChangesAsync).
         Type[] versionedEntityTypes =
@@ -77,8 +72,7 @@ public class CpdlcDbContext(DbContextOptions options) : DbContext(options)
             typeof(MessageIdSequence),
             typeof(ServerSettings),
             typeof(AcarsConnectionSettings),
-            typeof(Administrator),
-            typeof(ActivePlugin)
+            typeof(Administrator)
         ];
 
         foreach (var entityType in versionedEntityTypes)

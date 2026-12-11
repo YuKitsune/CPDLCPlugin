@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using CPDLCServer.PluginReleases;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
@@ -15,7 +14,6 @@ public record ServerSettings
     public const int MaxMotdLength = 1000;
     public const int MaxOperatorNameLength = 128;
     public const int MaxPrivacyContactLength = 256;
-    public const int MaxPluginVersionRangeLength = 100;
 
     // The person or organisation that operates the server. The privacy policy shows it, and the setup sets it.
     [Required]
@@ -79,15 +77,4 @@ public record ServerSettings
 
     [Range(0, int.MaxValue)]
     public int VatsimStatusReportDelayMinutes { get; init; } = 5;
-
-    // When false, the server does not read the plugin releases from GitHub, and controllers cannot download the plugin
-    public bool PluginDownloadsEnabled { get; init; } = true;
-
-    [Range(1, int.MaxValue)]
-    public int PluginReleaseCheckIntervalHours { get; init; } = 6;
-
-    // A NuGet version range. Null means the default range, which comes from the server version (see PluginVersionRangeFormat).
-    [StringLength(MaxPluginVersionRangeLength)]
-    [PluginVersionRange]
-    public string? PluginVersionRange { get; init; }
 }
