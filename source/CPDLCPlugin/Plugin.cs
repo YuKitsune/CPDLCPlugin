@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.Composition;
+using System.Diagnostics;
 using System.IO;
 using System.Windows.Forms;
 using CommunityToolkit.Mvvm.Messaging;
@@ -56,6 +57,8 @@ public class Plugin : ILabelPlugin, IStripPlugin, IRecipient<DialogueChangedNoti
 
     ToolStripMenuItem? _installationMenuItem;
     bool _labelsInstalled;
+
+    const string DocsFileName = "CPDLCPlugin.html";
 
     const string InstallMenuLabel = "Install label items";
     const string UninstallMenuLabel = "Uninstall label items";
@@ -436,6 +439,27 @@ public class Plugin : ILabelPlugin, IStripPlugin, IRecipient<DialogueChangedNoti
         };
 
         MMI.AddCustomMenuItem(adsContractMenuItem);
+
+        var helpMenuItem = new CustomToolStripMenuItem(
+            CustomToolStripMenuItemWindowType.Main,
+            menuItemCategory,
+            new ToolStripMenuItem("Help"));
+        helpMenuItem.Item.Click += (_, _) =>
+        {
+            _workQueue.Enqueue(_ =>
+            {
+                // The build puts the docs next to the plugin assembly
+                var pluginDirectory = Path.GetDirectoryName(typeof(Plugin).Assembly.Location)!;
+                var docsPath = Path.Combine(pluginDirectory, DocsFileName);
+                if (!File.Exists(docsPath))
+                    throw new InvalidOperationException($"Cannot find the plugin docs at {docsPath}");
+
+                Process.Start(new ProcessStartInfo(docsPath) { UseShellExecute = true });
+                return Task.CompletedTask;
+            });
+        };
+
+        MMI.AddCustomMenuItem(helpMenuItem);
 
 #if DEBUG
         var editorMenuItem = new CustomToolStripMenuItem(

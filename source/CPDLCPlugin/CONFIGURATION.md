@@ -1,10 +1,10 @@
----
-sidebar_position: 3
----
-
 # Configuration
 
 The plugin is configured via `CPDLC.yaml` in the plugin directory. The keys are the same as the setting names on this page, for example `ServerEndpoint`. You can add comments to the file with `#`.
+
+The plugin also adds items to the `Labels.xml` and `Strips.xml` files of the profile. See [Labels and Strips](#labels-and-strips).
+
+For the FANS 1/A message elements, see the [message set reference](MESSAGE-SET.md).
 
 ## Connection Settings
 
@@ -19,7 +19,7 @@ ServerEndpoint: "http://localhost:5261/hubs/controller"
 
 ### AutoConnect
 
-When `true`, the plugin connects to the CPDLC server when vatSys connects to VATSIM. It uses the first station in `Stations`. The plugin must be authenticated (see [Connecting to the CPDLC Server](plugin.md#connecting-to-the-cpdlc-server)). Default: `false`.
+When `true`, the plugin connects to the CPDLC server when vatSys connects to VATSIM. It uses the first station in `Stations`. The plugin must be authenticated (see [Connecting to the CPDLC Server](https://github.com/YuKitsune/CPDLCPlugin/blob/main/source/CPDLCPlugin/README.md#connecting-to-the-cpdlc-server)). Default: `false`.
 
 **Example:**
 ```yaml
@@ -131,7 +131,7 @@ NdaRecalculationIntervalMinutes: 1
 
 ### ShowInstallationMenuItems
 
-Controls whether the `Install label & strip items` and `Uninstall label & strip items` entries appear under the `CPDLC` menu. Set to `false` when shipping the plugin with pre-modified profiles to prevent controllers from accidentally reverting the changes.
+Controls whether the `Install label items` and `Uninstall label items` entries appear under the `CPDLC` menu. Set to `false` when shipping the plugin with pre-modified profiles to prevent controllers from accidentally reverting the changes.
 
 Default: `true`
 
@@ -155,7 +155,7 @@ ADSCTrackExtrapolationThreshold: 10
 
 ### FlaggedElementIds
 
-The FANS 1/A downlink elements that are "flagged". See the [message set](message-set.md#downlink-elements) for the IDs. The Current Messages window shows `!` next to a downlink that has one of these elements. If the downlink also has a free text element, the window shows `P` in place of `!`.
+The FANS 1/A downlink elements that are "flagged". See the [message set](MESSAGE-SET.md#downlink-elements) for the IDs. The Current Messages window shows `!` next to a downlink that has one of these elements. If the downlink also has a free text element, the window shows `P` in place of `!`.
 
 Default: none
 
@@ -169,7 +169,7 @@ FlaggedElementIds:
 
 ## Uplink Messages
 
-`UplinkMessages` sets the uplink elements that the controller can select in the editor. The plugin contains the full FANS 1/A uplink message set (UM0 to UM182), so the configuration only refers to the elements. The text, the parameters, the response type and the alert of each element come from the message set. You cannot change them. See the [message set](message-set.md) for all the elements.
+`UplinkMessages` sets the uplink elements that the controller can select in the editor. The plugin contains the full FANS 1/A uplink message set (UM0 to UM182), so the configuration only refers to the elements. The text, the parameters, the response type and the alert of each element come from the message set. You cannot change them. See the [message set](MESSAGE-SET.md) for all the elements.
 
 ### Element references
 
@@ -189,7 +189,7 @@ The name of a parameter is the name of its type, in camel case, for example `alt
 
 #### Parameter Types
 
-See [Parameter Types](message-set.md#parameter-types) for the parameter types and their names.
+See [Parameter Types](MESSAGE-SET.md#parameter-types) for the parameter types and their names.
 
 ### QuickAccessMessages
 
@@ -245,4 +245,59 @@ UplinkMessages:
     - Name: LEVEL
       Messages:
         - Element: UM20  # CLIMB TO AND MAINTAIN [altitude]
+```
+
+## Labels and Strips
+
+The plugin provides custom label and strip items. You can place these items anywhere in the `Labels.xml` and `Strips.xml` files of your profile.
+
+### Available Label Items
+
+- `CPDLCPLUGIN_CPDLCSTATUS`: CPDLC connection status symbol (`.`, `-`, `+`)
+- `CPDLCPLUGIN_CPDLCSTATUS_BG`: Background for CPDLC status (highlights when downlink awaiting response)
+- `CPDLCPLUGIN_TEXTSTATUS`: Voice capability indicator (blank, `R`, `T`, `V`)
+- `CPDLCPLUGIN_TEXTSTATUS_BG`: Background for voice capability (highlights when text message received)
+
+> [!NOTE]
+> vatSys requires separate items for foreground content and background color. The `_BG` items control background highlighting based on message state.
+
+### Replacing Default Items
+
+**Highly recommended:** Replace the default `LABEL_ITEM_CPDLC` and `CPDLCStatus` items with the plugin's items to avoid confusion.
+
+vatSys uses the Eurocat CPDLC symbols (`.`, `-`, `+`) for voice capabilities on VATSIM. The plugin repurposes these symbols for their intended CPDLC function, and provides `CPDLCPLUGIN_TEXTSTATUS` as a replacement voice capability indicator.
+
+#### Automatic
+
+After launching vatSys with the plugin installed, use the `CPDLC > Install label items` menu option to add the custom label and strip items. Restart vatSys to apply the changes.
+
+To revert, use `CPDLC > Uninstall label items`, which restores the original files from a backup.
+
+If your `Labels.xml` or `Strips.xml` files have been customised, the automatic installer will fail. Apply the changes manually using the sections below.
+
+> [!NOTE]
+> When bundling the plugin in a vatSys profile, you can hide the install and uninstall menu items by setting [`ShowInstallationMenuItems`](#showinstallationmenuitems) to `false` in `CPDLC.yaml`.
+
+#### Manual
+
+**Labels.xml:** Replace `LABEL_ITEM_CPDLC` with:
+
+```xml
+<!-- CPDLC Plugin: CPDLC Status -->
+<Item Type="CPDLCPLUGIN_CPDLCSTATUS" />
+<Item Type="CPDLCPLUGIN_CPDLCSTATUS_BG" BackgroundColour="Custom" />
+
+<!-- CPDLC Plugin: Text Status -->
+<Item Type="CPDLCPLUGIN_TEXTSTATUS" />
+<Item Type="CPDLCPLUGIN_TEXTSTATUS_BG" BackgroundColour="Custom" />
+```
+
+**Strips.xml:** Replace `CPDLCStatus` with:
+
+```xml
+<!-- CPDLC Plugin: CPDLC Status -->
+<StripItem Type="CPDLCPLUGIN_CPDLCSTATUS" MinLength="1" />
+
+<!-- CPDLC Plugin: Text Status -->
+<StripItem Type="CPDLCPLUGIN_TEXTSTATUS" />
 ```

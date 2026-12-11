@@ -1,9 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Runtime.Versioning;
+using System.Text;
 using Fallout.Common;
 using Fallout.Common.CI.GitHubActions;
 using Fallout.Common.Git;
@@ -12,6 +15,11 @@ using Fallout.Common.Tools.DotNet;
 using Fallout.Common.Tools.GitHub;
 using Fallout.Common.Tools.GitVersion;
 using Fallout.Common.Tools.ILRepack;
+using Markdig;
+using Markdig.Extensions.AutoIdentifiers;
+using Markdig.Renderers.Html;
+using Markdig.Syntax;
+using Markdig.Syntax.Inlines;
 using Octokit;
 using Serilog;
 
@@ -98,6 +106,13 @@ class Build : FalloutBuild
     AbsolutePath PluginZipPath => TemporaryDirectory / $"CPDLCPlugin.{GetSemanticVersion()}.zip";
     AbsolutePath PluginPackageDirectory => TemporaryDirectory / "package-plugin";
 
+    // Plugin docs paths
+    AbsolutePath PluginDocsSourcePath => RootDirectory / "source" / "CPDLCPlugin" / "README.md";
+    AbsolutePath PluginDocsTemplatePath => RootDirectory / "build" / "PluginDocs.html";
+    AbsolutePath PluginDocsOutputPath => TemporaryDirectory / "CPDLCPlugin.html";
+    AbsolutePath PluginConfigurationDocsPath => RootDirectory / "source" / "CPDLCPlugin" / "CONFIGURATION.md";
+    AbsolutePath PluginMessageSetDocsPath => RootDirectory / "source" / "CPDLCPlugin" / "MESSAGE-SET.md";
+
     // Server paths
     AbsolutePath ServerProjectPath => RootDirectory / "source" / "CPDLCServer" / "CPDLCServer.csproj";
     AbsolutePath ServerBuildOutputDirectory => !string.IsNullOrEmpty(ServerOutputDirectory)
@@ -105,6 +120,8 @@ class Build : FalloutBuild
         : TemporaryDirectory / "build-server";
     AbsolutePath ServerZipPath => TemporaryDirectory / $"CPDLCServer.{GetSemanticVersion()}.zip";
     AbsolutePath ServerPackageDirectory => TemporaryDirectory / "package-server";
+    AbsolutePath ServerDocsPath => RootDirectory / "source" / "CPDLCServer" / "README.md";
+    AbsolutePath ServerDocsImagesDirectory => RootDirectory / "source" / "CPDLCServer" / "docs";
 
     // vatSys paths
     [Parameter("Path to the vatSys installation")]
@@ -276,6 +293,44 @@ class Build : FalloutBuild
             Log.Information("Repack complete");
         });
 
+    Target BuildPluginDocs => _ => _
+        .Description("Converts the plugin docs to one HTML file that has the images in it, so that it can be opened without a network connection.")
+        .Executes(() =>
+        {
+            // GitHub identifiers make the heading anchors the same as on GitHub.
+            // UseAutoIdentifiers comes before UseAdvancedExtensions, because the first registration of an extension is used.
+            var pipeline = new MarkdownPipelineBuilder()
+                .UseAutoIdentifiers(AutoIdentifierOptions.GitHub)
+                .UseAdvancedExtensions()
+                .UseAlertBlocks()
+                .Build();
+
+            var document = Markdig.Markdown.Parse(PluginDocsSourcePath.ReadAllText(), pipeline);
+
+            foreach (var image in document.Descendants<LinkInline>().Where(l => l.IsImage))
+            {
+                var imagePath = PluginDocsSourcePath.Parent / image.Url;
+                if (!imagePath.FileExists())
+                    throw new Exception($"Image not found: {imagePath}");
+
+                if (imagePath.Extension != ".png")
+                    throw new Exception($"Only PNG images are supported: {imagePath}");
+
+                image.Url = $"data:image/png;base64,{Convert.ToBase64String(File.ReadAllBytes(imagePath))}";
+            }
+
+            var content = document.ToHtml(pipeline);
+            var tableOfContents = CreateTableOfContents(document);
+
+            var html = PluginDocsTemplatePath.ReadAllText()
+                .Replace("{{version}}", WebUtility.HtmlEncode(GetSemanticVersion()))
+                .Replace("{{toc}}", tableOfContents)
+                .Replace("{{content}}", content);
+
+            PluginDocsOutputPath.WriteAllText(html);
+            Log.Information("Plugin docs written to {Path}", PluginDocsOutputPath);
+        });
+
     // Target TestContracts => _ => _
     //     .Executes(() =>
     //     {
@@ -338,6 +393,7 @@ class Build : FalloutBuild
         .Description("Installs the plugin to the specified profile.")
         .Requires(() => ProfileName)
         .DependsOn(RepackPlugin)
+        .DependsOn(BuildPluginDocs)
         .DependsOn(Uninstall)
         .Executes(() =>
         {
@@ -355,6 +411,8 @@ class Build : FalloutBuild
                 absolutePath.CopyToDirectory(pluginDirectory, ExistsPolicy.MergeAndOverwrite);
             }
 
+            PluginDocsOutputPath.CopyToDirectory(pluginDirectory, ExistsPolicy.FileOverwrite);
+
             // Copy config
             var configFile = RootDirectory / "CPDLC.yaml";
             var configDestinationDirectory = pluginsDirectory / "Configs" / "CPDLC";
@@ -368,13 +426,13 @@ class Build : FalloutBuild
     Target PackagePlugin => _ => _
         .Description("Bundles the plugin along with supplementary files into a zip archive.")
         .DependsOn(RepackPlugin)
+        .DependsOn(BuildPluginDocs)
         .DependsOn(
             // TestContracts,
             // TestCore,
             TestPlugin)
         .Executes(() =>
         {
-            var dpiAwareFixScript = RootDirectory / "dpiawarefix.bat";
             var unblockDllsScript = RootDirectory / "unblock-dlls.bat";
             var configFile = RootDirectory / "CPDLC.yaml";
 
@@ -389,8 +447,10 @@ class Build : FalloutBuild
             // Temporary for testing - include the config with the package
             configFile.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
 
-            dpiAwareFixScript.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
             unblockDllsScript.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
+            PluginDocsOutputPath.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
+            PluginConfigurationDocsPath.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
+            PluginMessageSetDocsPath.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
 
             if (PluginZipPath.FileExists())
                 PluginZipPath.DeleteFile();
@@ -453,6 +513,9 @@ class Build : FalloutBuild
             {
                 absolutePath.CopyToDirectory(ServerPackageDirectory, ExistsPolicy.MergeAndOverwrite);
             }
+
+            ServerDocsPath.CopyToDirectory(ServerPackageDirectory, ExistsPolicy.FileOverwrite);
+            ServerDocsImagesDirectory.CopyToDirectory(ServerPackageDirectory, ExistsPolicy.MergeAndOverwrite);
 
             if (ServerZipPath.FileExists())
                 ServerZipPath.DeleteFile();
@@ -533,6 +596,60 @@ class Build : FalloutBuild
             // Future: docker build, docker tag, docker push to ghcr.io
             Log.Fatal("Docker image publishing not yet implemented");
         });
+
+    // A nested list of links to the level 2 and level 3 headings
+    static string CreateTableOfContents(MarkdownDocument document)
+    {
+        var sections = new List<(HeadingBlock Heading, List<HeadingBlock> SubHeadings)>();
+        foreach (var heading in document.Descendants<HeadingBlock>())
+        {
+            if (heading.Level == 2)
+                sections.Add((heading, []));
+            else if (heading.Level == 3 && sections.Count > 0)
+                sections[^1].SubHeadings.Add(heading);
+        }
+
+        var builder = new StringBuilder();
+        builder.AppendLine("<ul>");
+        foreach (var (heading, subHeadings) in sections)
+        {
+            builder.Append($"<li>{CreateHeadingLink(heading)}");
+            if (subHeadings.Count > 0)
+            {
+                builder.AppendLine("<ul>");
+                foreach (var subHeading in subHeadings)
+                    builder.AppendLine($"<li>{CreateHeadingLink(subHeading)}</li>");
+                builder.Append("</ul>");
+            }
+
+            builder.AppendLine("</li>");
+        }
+
+        builder.AppendLine("</ul>");
+        return builder.ToString();
+    }
+
+    static string CreateHeadingLink(HeadingBlock heading)
+    {
+        return $"<a href=\"#{heading.GetAttributes().Id}\">{WebUtility.HtmlEncode(GetHeadingText(heading))}</a>";
+    }
+
+    static string GetHeadingText(HeadingBlock heading)
+    {
+        if (heading.Inline is null)
+            return string.Empty;
+
+        var builder = new StringBuilder();
+        foreach (var inline in heading.Inline.Descendants())
+        {
+            if (inline is LiteralInline literal)
+                builder.Append(literal.Content);
+            else if (inline is CodeInline code)
+                builder.Append(code.Content);
+        }
+
+        return builder.ToString();
+    }
 
     static AbsolutePath GetVatSysPluginsDirectory(string profileName)
     {

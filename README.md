@@ -23,15 +23,13 @@
 This plugin enables CPDLC (Controller-Pilot Data Link Communications) functionality in vatSys, allowing controllers to send and receive datalink messages with aircraft on the VATSIM network.
 
 > [!NOTE]
-> This plugin requires a CPDLC Server to function. For information on how the system works and how to configure the server, see the [Server Documentation](https://cpdlc.eoinmotherway.dev).
+> This plugin requires a CPDLC Server to function. For information on how the system works and how to configure the server, see the [Server Documentation](source/CPDLCServer/README.md).
 
-## Server Deployment
+## Documentation
 
-Deploy your own CPDLC Server instance:
-
-[![Deploy to DigitalOcean](https://www.deploytodo.com/do-btn-blue.svg)](https://cloud.digitalocean.com/apps/new?repo=https://github.com/YuKitsune/CPDLCPlugin/tree/main)
-
-Before you deploy, set the `MasterKey` environment variable to a key from `openssl rand -base64 32`, and keep a copy of the key in a safe place. After deployment, open the setup URL from the server log to create the administrator. Then add your ACARS connection (station identifier and Hoppie authentication code) in Settings → ACARS on the server dashboard (`/settings/acars`).
+- [Plugin Guide](source/CPDLCPlugin/README.md): installation, CPDLC concepts, and how to use the plugin. For controllers.
+- [Configuration Reference](source/CPDLCPlugin/CONFIGURATION.md): the settings in `CPDLC.yaml`. For AIS teams.
+- [Server Documentation](source/CPDLCServer/README.md): deployment, setup, and configuration of the CPDLC server.
 
 ## Installation
 
@@ -56,56 +54,13 @@ Before installing the CPDLC Plugin, ensure you have the following:
 
 ### Configuring Labels and Strips
 
-The plugin provides custom label and strip items that must be added to your profile's `Labels.xml` and `Strips.xml` files.
+The plugin adds label and strip items to your profile. These items show the CPDLC status and the voice capability of each aircraft.
 
-#### Automatic (recommended)
+To add the items, use the `CPDLC > Install label items` menu option. Then restart vatSys.
 
-After launching vatSys with the plugin installed, use the `CPDLC > Install label & strip items` menu option to add the custom label and strip items. Restart vatSys to apply the changes.
+To remove the items, use `CPDLC > Uninstall label items`. This restores the original files from a backup.
 
-To revert, use `CPDLC > Uninstall label & strip items`, which restores the original files from a backup.
-
-If your `Labels.xml` or `Strips.xml` files have been customised, the automatic installer will fail. Apply the changes manually using the diffs below.
-
-> [!NOTE]
-> When bundling the plugin in a vatSys profile, you can hide the install and uninstall menu items by setting `ShowInstallationMenuItems` to `false` in `CPDLC.yaml`.
-
-#### Manual
-
-See [Labels.xml.diff](Labels.xml.diff) and [Strips.xml.diff](Strips.xml.diff) for complete examples.
-
-##### Labels.xml
-
-Replace each occurrence of:
-```xml
-<Item Type="LABEL_ITEM_CPDLC" Colour="" BackgroundColour="CPDLCDownlink" LeftClick="Label_CPDLC_Menu" MiddleClick="Label_CPDLC_Message_Toggle" RightClick="Label_CPDLC_Editor" />
-```
-
-With:
-```xml
-<!-- CPDLC Plugin: CPDLC Status -->
-<Item Type="CPDLCPLUGIN_CPDLCSTATUS" />
-<Item Type="CPDLCPLUGIN_CPDLCSTATUS_BG" BackgroundColour="Custom" />
-
-<!-- CPDLC Plugin: Text Status -->
-<Item Type="CPDLCPLUGIN_TEXTSTATUS" />
-<Item Type="CPDLCPLUGIN_TEXTSTATUS_BG" BackgroundColour="Custom" />
-```
-
-##### Strips.xml
-
-Replace:
-```xml
-<StripItem Type="CPDLCStatus" LeftClick="Label_CPDLC_Editor" MinLength="1" />
-```
-
-With:
-```xml
-<!-- CPDLC Plugin: CPDLC Status -->
-<StripItem Type="CPDLCPLUGIN_CPDLCSTATUS" MinLength="1" />
-
-<!-- CPDLC Plugin: Text Status -->
-<StripItem Type="CPDLCPLUGIN_TEXTSTATUS" />
-```
+If the installation fails, or if the menu option is not available, the profile may already contain the items. Speak to your AIS team. AIS teams can find the manual steps in [Labels and Strips](source/CPDLCPlugin/CONFIGURATION.md#labels-and-strips).
 
 ## Troubleshooting
 
@@ -120,13 +75,3 @@ This is a security feature in Windows that blocks files downloaded from the inte
 4. Restart vatSys once the script has completed.
 
 This script will search for any `.dll` files in the current folder or sub-folders and ensure they are unblocked.
-
-### DPI Awareness
-
-If you are using a high-resolution display (4K monitor, high-DPI laptop screen, etc.) and experience graphical issues after launching vatSys, you may need to run the `dpiawarefix.bat` script.
-
-1. Locate the `dpiawarefix.bat` file (included in the `CPDLCPlugin.zip` file).
-2. Run the script by double-clicking it.
-3. Restart vatSys.
-
-This script adjusts Windows DPI settings for vatSys, making it compatible with high-resolution displays.

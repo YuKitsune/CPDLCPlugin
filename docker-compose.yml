@@ -1,11 +1,4 @@
 services:
-  docs:
-    build:
-      context: docs/
-      dockerfile: Dockerfile
-    ports:
-      - "3000:80"
-
   server:
     build:
       context: .
