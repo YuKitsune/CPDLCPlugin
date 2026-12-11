@@ -17,6 +17,7 @@ using Fallout.Common.Tools.GitVersion;
 using Fallout.Common.Tools.ILRepack;
 using Markdig;
 using Markdig.Extensions.AutoIdentifiers;
+using Markdig.Renderers.Html;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
 using Octokit;
