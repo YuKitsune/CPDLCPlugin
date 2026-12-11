@@ -8,7 +8,7 @@ Each element has:
 
 - **ID**: The FANS 1/A identifier. `UM` is an uplink element, and `DM` is a downlink element.
 - **Text**: The text of the element. A parameter shows in brackets, for example `[altitude]`.
-- **Response**: The response that the element needs (see [Response Types](README.md#response-types)).
+- **Response**: The response that the element needs (see [Response Types](https://github.com/YuKitsune/CPDLCPlugin/blob/main/source/CPDLCPlugin/README.md#response-types)).
 - **Alert**: The alert that the receiver gets: `H` (high), `M` (medium), `L` (low) or `N` (none).
 - **Parameters**: The name and the [type](#parameter-types) of each parameter, in the same sequence as the text. Use the name in `DefaultParameters`.
 

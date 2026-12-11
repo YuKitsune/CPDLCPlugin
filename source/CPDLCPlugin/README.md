@@ -8,7 +8,7 @@
 The CPDLC Plugin enables Controller-Pilot Data Link Communications for [vatSys](https://virtualairtrafficsystem.com) on the VATSIM network.
 
 This guide is for controllers. It explains how to install the plugin, how CPDLC works, and how to use the plugin.
-For AIS teams, the [configuration reference](https://github.com/YuKitsune/CPDLCPlugin/blob/main/source/CPDLCPlugin/CONFIGURATION.md) and the [message set reference](https://github.com/YuKitsune/CPDLCPlugin/blob/main/source/CPDLCPlugin/MESSAGE-SET.md) explain how to configure the plugin.
+For AIS teams, the [configuration reference](https://github.com/YuKitsune/CPDLCPlugin/blob/main/source/CPDLCPlugin/CONFIGURATION.md) explains how to configure the plugin.
 
 ## Overview
 

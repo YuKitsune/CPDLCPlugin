@@ -109,6 +109,8 @@ class Build : FalloutBuild
     AbsolutePath PluginDocsSourcePath => RootDirectory / "source" / "CPDLCPlugin" / "README.md";
     AbsolutePath PluginDocsTemplatePath => RootDirectory / "build" / "PluginDocs.html";
     AbsolutePath PluginDocsOutputPath => TemporaryDirectory / "CPDLCPlugin.html";
+    AbsolutePath PluginConfigurationDocsPath => RootDirectory / "source" / "CPDLCPlugin" / "CONFIGURATION.md";
+    AbsolutePath PluginMessageSetDocsPath => RootDirectory / "source" / "CPDLCPlugin" / "MESSAGE-SET.md";
 
     // Server paths
     AbsolutePath ServerProjectPath => RootDirectory / "source" / "CPDLCServer" / "CPDLCServer.csproj";
@@ -117,6 +119,8 @@ class Build : FalloutBuild
         : TemporaryDirectory / "build-server";
     AbsolutePath ServerZipPath => TemporaryDirectory / $"CPDLCServer.{GetSemanticVersion()}.zip";
     AbsolutePath ServerPackageDirectory => TemporaryDirectory / "package-server";
+    AbsolutePath ServerDocsPath => RootDirectory / "source" / "CPDLCServer" / "README.md";
+    AbsolutePath ServerDocsImagesDirectory => RootDirectory / "source" / "CPDLCServer" / "docs";
 
     // vatSys paths
     [Parameter("Path to the vatSys installation")]
@@ -428,7 +432,6 @@ class Build : FalloutBuild
             TestPlugin)
         .Executes(() =>
         {
-            var dpiAwareFixScript = RootDirectory / "dpiawarefix.bat";
             var unblockDllsScript = RootDirectory / "unblock-dlls.bat";
             var configFile = RootDirectory / "CPDLC.yaml";
 
@@ -443,9 +446,10 @@ class Build : FalloutBuild
             // Temporary for testing - include the config with the package
             configFile.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
 
-            dpiAwareFixScript.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
             unblockDllsScript.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
             PluginDocsOutputPath.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
+            PluginConfigurationDocsPath.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
+            PluginMessageSetDocsPath.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
 
             if (PluginZipPath.FileExists())
                 PluginZipPath.DeleteFile();
@@ -508,6 +512,9 @@ class Build : FalloutBuild
             {
                 absolutePath.CopyToDirectory(ServerPackageDirectory, ExistsPolicy.MergeAndOverwrite);
             }
+
+            ServerDocsPath.CopyToDirectory(ServerPackageDirectory, ExistsPolicy.FileOverwrite);
+            ServerDocsImagesDirectory.CopyToDirectory(ServerPackageDirectory, ExistsPolicy.MergeAndOverwrite);
 
             if (ServerZipPath.FileExists())
                 ServerZipPath.DeleteFile();

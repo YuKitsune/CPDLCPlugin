@@ -19,7 +19,7 @@ ServerEndpoint: "http://localhost:5261/hubs/controller"
 
 ### AutoConnect
 
-When `true`, the plugin connects to the CPDLC server when vatSys connects to VATSIM. It uses the first station in `Stations`. The plugin must be authenticated (see [Connecting to the CPDLC Server](README.md#connecting-to-the-cpdlc-server)). Default: `false`.
+When `true`, the plugin connects to the CPDLC server when vatSys connects to VATSIM. It uses the first station in `Stations`. The plugin must be authenticated (see [Connecting to the CPDLC Server](https://github.com/YuKitsune/CPDLCPlugin/blob/main/source/CPDLCPlugin/README.md#connecting-to-the-cpdlc-server)). Default: `false`.
 
 **Example:**
 ```yaml
@@ -250,8 +250,6 @@ UplinkMessages:
 ## Labels and Strips
 
 The plugin provides custom label and strip items. You can place these items anywhere in the `Labels.xml` and `Strips.xml` files of your profile.
-
-See [Labels.xml.diff](../../Labels.xml.diff) and [Strips.xml.diff](../../Strips.xml.diff) for examples.
 
 ### Available Label Items
 
