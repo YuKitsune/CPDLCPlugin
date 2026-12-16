@@ -113,11 +113,12 @@ public class Extension : IExtension, ILabelItemProvider, IStripItemProvider, IRe
     {
         ServiceProvider = serviceProvider;
 
-        // The service provider disposes the loggers after the stop. The dispose of the file logger closes the log file.
+        // The service provider disposes the loggers after the extension is stopped. When it disposes the file logger,
+        // the log file closes.
         Log.Logger = serviceProvider.GetRequiredService<ILogger>();
         _stopActions.Push(() => Log.Logger = Serilog.Core.Logger.None);
 
-        // The extension host disposes the Microsoft loggers after the stop
+        // The extension host disposes the Microsoft loggers after the extension is stopped
         _logSink.SetLogger(serviceProvider
             .GetRequiredService<Microsoft.Extensions.Logging.ILoggerFactory>()
             .CreateLogger(Name));
@@ -185,7 +186,7 @@ public class Extension : IExtension, ILabelItemProvider, IStripItemProvider, IRe
         return Task.CompletedTask;
     }
 
-    // Undo all that StartAsync did. After the stop, the extension host disposes the services. Thus, the messenger
+    // Undo all that StartAsync did. After the extension is stopped, the extension host disposes the services. So the messenger
     // closes its mailbox, the work queue stops, and the logger closes the log file.
     public async Task StopAsync(IServiceProvider serviceProvider, CancellationToken cancellationToken)
     {
@@ -222,7 +223,7 @@ public class Extension : IExtension, ILabelItemProvider, IStripItemProvider, IRe
             .CreateLogger();
     }
 
-    // The CPDLC logs go to the log file, and to the Extension Manager. The Microsoft logs do not go to the sink, thus
+    // The CPDLC logs go to the log file, and to the Extension Manager. The Microsoft logs do not go to the sink, so
     // the logs do not go round in a loop.
     ILogger ConfigureLogger(PluginConfiguration configuration, ILogger fileLogger)
     {
@@ -783,7 +784,7 @@ public class Extension : IExtension, ILabelItemProvider, IStripItemProvider, IRe
 
     public CustomColour? SelectGroundTrackColour(Track track) => null;
 
-    // vatSys updates the FDRs often, and each rebuild reads all the FDRs. A rebuild reads the state when it runs. Thus,
+    // vatSys updates the FDRs often, and each rebuild reads all the FDRs. A rebuild reads the state when it runs. So
     // if a rebuild is already in the work queue, do not queue another one.
     void QueueLabelRebuild()
     {
@@ -827,7 +828,7 @@ public class Extension : IExtension, ILabelItemProvider, IStripItemProvider, IRe
     {
         try
         {
-            // The rebuild is in the work queue before the next work item. Thus, the labels are rebuilt before the window
+            // The rebuild is in the work queue before the next work item. So the labels are rebuilt before the window
             // opens.
             QueueLabelRebuild();
 

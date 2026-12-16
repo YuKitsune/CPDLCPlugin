@@ -668,7 +668,7 @@ public partial class CurrentMessagesViewModel :
     }
 
     // The window must not close automatically after the controller opens it manually. The view does not bind to this
-    // field. Thus, set it on this thread.
+    // field. So set it on this thread.
     public void Receive(OpenCurrentMessagesWindowRequest message)
     {
         if (_disposed || message.OpenedAutomatically)

@@ -5,7 +5,7 @@ using Serilog.Events;
 namespace CPDLCPlugin;
 
 /// <summary>
-/// Writes the Serilog logs to a Microsoft logger. The extension host collects the Microsoft logs, thus the CPDLC logs
+/// Writes the Serilog logs to a Microsoft logger. The extension host collects the Microsoft logs, so the CPDLC logs
 /// show in the Extension Manager.
 /// </summary>
 /// <remarks>

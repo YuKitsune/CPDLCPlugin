@@ -8,7 +8,7 @@ public static class ConfigurationLoader
 {
     const string ConfigFileName = "CPDLC.yaml";
 
-    // The extension host loads the assembly from bytes, thus Assembly.Location is empty. Give the directory of the
+    // The extension host loads the assembly from bytes, so Assembly.Location is empty. Give the directory of the
     // assembly file.
     public static PluginConfiguration Load(string pluginDirectory)
     {

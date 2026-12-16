@@ -10,7 +10,7 @@ namespace CPDLCPlugin.Messages;
 // Other plugins send this message to the mailbox of the plugin. See CpdlcMessages.ToggleHistoryWindow.
 public record ToggleHistoryWindowNotification : INotification;
 
-// The messenger receives the messages on a background thread. The menu items open the windows on the work queue, thus
+// The messenger receives the messages on a background thread. The menu items open the windows on the work queue, so
 // this handler uses the work queue too.
 [PluginMessageHandler(CpdlcMessages.ToggleHistoryWindow)]
 public class ToggleHistoryWindowNotificationHandler(WindowManager windowManager, WorkQueue workQueue, IMediator mediator)

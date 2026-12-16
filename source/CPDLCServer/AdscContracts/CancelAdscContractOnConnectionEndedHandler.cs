@@ -8,7 +8,7 @@ namespace CPDLCServer.AdscContracts;
 // The aircraft makes ADS-C contracts after an AFN logon, and an ATSU usually keeps its contract after a CPDLC transfer,
 // until the aircraft is clear of its airspace.
 // Hoppie has no AFN logon, so the CPDLC connection is the only signal that an aircraft is online.
-// Thus the server cancels the ADS-C contract when the CPDLC connection ends, and when a new logon resets it.
+// So the server cancels the ADS-C contract when the CPDLC connection ends, and when a new logon resets it.
 public class CancelAdscContractOnConnectionEndedHandler(
     IAcarsConnectionManager acarsConnectionManager,
     IAdscContractRepository adscContractRepository,

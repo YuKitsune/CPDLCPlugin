@@ -22,7 +22,7 @@ public static class Theme
     public static SolidColorBrush SelectedUtilityColor { get; set; } = CreateColor(255, 0, 255, 255);
 
     // The font size of the list in the vatSys CFL menu, in pixels.
-    // vatSys sets this font in the CFL menu (15.75 points), and not in MMI. Thus, the value is a copy.
+    // vatSys sets this font in the CFL menu (15.75 points), and not in MMI. So the value is a copy.
     public static double MenuListFontSize { get; } = 21;
 
     // The font size of the buttons below the list in the vatSys CFL menu, in pixels
