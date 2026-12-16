@@ -302,7 +302,7 @@ class Build : FalloutBuild
         });
 
     Target Release => _ => _
-        .Description("Creates a GitHub release with the extension, plugin, and server binaries attached.")
+        .Description("Creates a GitHub release with the extension, plugin, and server binaries, and the sample configuration attached.")
         .DependsOn(PackagePlugin, PackageServer)
         .Requires(() => GitHubToken)
         .Requires(() => GitRepository)
@@ -360,6 +360,20 @@ class Build : FalloutBuild
 
             var pluginAsset = await githubClient.Repository.Release.UploadAsset(release, pluginAssetUpload);
             Log.Information("Plugin asset uploaded: {AssetUrl}", pluginAsset.BrowserDownloadUrl);
+
+            // Upload the sample configuration as a separate asset. The extension package and the plugin zip do not
+            // contain it, because the configuration must be in the vatSys profile.
+            var configFile = RootDirectory / "CPDLC.yaml";
+            using var configStream = File.OpenRead(configFile);
+            var configAssetUpload = new ReleaseAssetUpload
+            {
+                FileName = configFile.Name,
+                ContentType = "application/yaml",
+                RawData = configStream
+            };
+
+            var configAsset = await githubClient.Repository.Release.UploadAsset(release, configAssetUpload);
+            Log.Information("Configuration asset uploaded: {AssetUrl}", configAsset.BrowserDownloadUrl);
 
             // Upload the server zip as an asset
             using var serverZipStream = File.OpenRead(ServerZipPath);

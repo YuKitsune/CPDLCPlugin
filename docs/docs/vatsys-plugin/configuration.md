@@ -6,7 +6,7 @@ sidebar_position: 3
 
 The plugin is configured via `CPDLC.yaml`. The keys are the same as the setting names on this page, for example `ServerEndpoint`. You can add comments to the file with `#`.
 
-The release does not include `CPDLC.yaml`. Put the file in the vatSys profile. The plugin searches these directories, in this sequence:
+Each release has a sample `CPDLC.yaml`, separate from the extension and the zip. Put the file in the vatSys profile. The plugin searches these directories, in this sequence:
 
 1. `Documents\vatSys Files\Profiles\<Profile Name>\Plugins\Configs\CPDLC Plugin`, `...\Configs\CPDLCPlugin`, or `...\Configs\CPDLC`
 2. `Documents\vatSys Files\Profiles\<Profile Name>\Plugins\Configs`

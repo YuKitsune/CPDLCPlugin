@@ -27,7 +27,7 @@ The [vatSys Extension Host](https://github.com/YuKitsune/vatSysToolbox/tree/main
 2. Extract the zip file into your vatSys plugins directory (`Documents\vatSys Files\Profiles\<Profile Name>\Plugins\CPDLCPlugin`).
 3. Run the `unblock-dlls.bat` helper script (included in the zip file) to unblock all the `.dll` files.
 
-The release does not include `CPDLC.yaml`. See [Configuration](./configuration.md).
+The extension and the zip do not include the configuration. Download the sample configuration (`CPDLC.yaml`) from the same release, and put it in the vatSys profile. See [Configuration](./configuration.md).
 
 ## Verifying Installation
 
