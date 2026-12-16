@@ -10,7 +10,6 @@ using CPDLCPlugin.Windows;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
-using Serilog.Extensions.Logging;
 using vatsys;
 using vatsys.Plugin;
 using VatSysExtensions;
@@ -49,6 +48,9 @@ public class Extension : IExtension, ILabelItemProvider, IStripItemProvider, IRe
     // The actions that undo the start, in the opposite sequence of the start
     readonly Stack<Action> _stopActions = new();
 
+    // Sends the CPDLC logs to the Extension Manager too
+    readonly MicrosoftLoggerSink _logSink = new();
+
     CpdlcStatusLabelItemProvider _cpdlcStatusProvider = null!;
     TextStatusLabelItemProvider _textStatusProvider = null!;
 
@@ -75,12 +77,15 @@ public class Extension : IExtension, ILabelItemProvider, IStripItemProvider, IRe
     // The service collection already contains the logging services and ExtensionContext
     public void ConfigureExtension(IServiceCollection services, ExtensionContext context)
     {
+        var configuration = LoadConfiguration(context);
+        var fileLogger = CreateFileLogger(configuration);
+
         services
-            .AddSingleton(_ => LoadConfiguration(context))
-            .AddSingleton(serviceProvider => ConfigureLogger(serviceProvider.GetRequiredService<PluginConfiguration>()))
-            // The logs of the VatSysExtensions services also go to the CPDLC log file
-            .AddSingleton<Microsoft.Extensions.Logging.ILoggerProvider>(serviceProvider =>
-                new SerilogLoggerProvider(serviceProvider.GetRequiredService<ILogger>()))
+            .AddSingleton(configuration)
+            .AddSingleton(_ => ConfigureLogger(configuration, fileLogger))
+            // The Microsoft logs (for example, from the work queue) go to the log file. The service provider disposes
+            // the file logger after the services that use it, and the dispose closes the log file.
+            .AddLogging(builder => builder.AddSerilog(fileLogger, dispose: true))
             .AddErrorWindow(Name)
             .AddWindowManager()
             .AddWorkQueue()
@@ -108,9 +113,15 @@ public class Extension : IExtension, ILabelItemProvider, IStripItemProvider, IRe
     {
         ServiceProvider = serviceProvider;
 
-        // The service provider disposes the logger after the stop, and the dispose closes the log file
+        // The service provider disposes the loggers after the stop. The dispose of the file logger closes the log file.
         Log.Logger = serviceProvider.GetRequiredService<ILogger>();
         _stopActions.Push(() => Log.Logger = Serilog.Core.Logger.None);
+
+        // The extension host disposes the Microsoft loggers after the stop
+        _logSink.SetLogger(serviceProvider
+            .GetRequiredService<Microsoft.Extensions.Logging.ILoggerFactory>()
+            .CreateLogger(Name));
+        _stopActions.Push(() => _logSink.SetLogger(null));
 
         var configuration = serviceProvider.GetRequiredService<PluginConfiguration>();
         _configuration = configuration;
@@ -196,7 +207,8 @@ public class Extension : IExtension, ILabelItemProvider, IStripItemProvider, IRe
     static PluginConfiguration LoadConfiguration(ExtensionContext context) =>
         ConfigurationLoader.Load(Path.GetDirectoryName(context.AssemblyPath)!);
 
-    ILogger ConfigureLogger(PluginConfiguration configuration)
+    // The log file. The CPDLC logs and the Microsoft logs (for example, from the work queue) go to it.
+    static ILogger CreateFileLogger(PluginConfiguration configuration)
     {
         var logFileName = Path.Combine(Helpers.GetFilesFolder(), "cpdlc_log.txt");
 
@@ -206,6 +218,17 @@ public class Extension : IExtension, ILabelItemProvider, IStripItemProvider, IRe
                 rollingInterval: RollingInterval.Day,
                 retainedFileCountLimit: configuration.MaxLogFileAgeDays,
                 outputTemplate: "{Timestamp:u} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
+            .MinimumLevel.Is(configuration.LogLevel)
+            .CreateLogger();
+    }
+
+    // The CPDLC logs go to the log file, and to the Extension Manager. The Microsoft logs do not go to the sink, thus
+    // the logs do not go round in a loop.
+    ILogger ConfigureLogger(PluginConfiguration configuration, ILogger fileLogger)
+    {
+        return new LoggerConfiguration()
+            .WriteTo.Logger(fileLogger)
+            .WriteTo.Sink(_logSink)
             .MinimumLevel.Is(configuration.LogLevel)
             .CreateLogger();
     }
