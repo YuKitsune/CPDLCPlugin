@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:toolbox="clr-namespace:VatSysExtensions;assembly=VatSysExtensions.Wpf"
+             xmlns:extensions="clr-namespace:VatSysExtensions;assembly=VatSysExtensions.Wpf"
              xmlns:local="clr-namespace:CPDLCPlugin"
              xmlns:viewModels="clr-namespace:CPDLCPlugin.ViewModels"
              xmlns:popups="clr-namespace:CPDLCPlugin.Popups"
@@ -19,12 +19,12 @@
 
     <!-- The same frame as the vatSys popup windows -->
     <Border Width="105"
-            BorderBrush="{toolbox:VatSysColour GenericText}"
+            BorderBrush="{extensions:VatSysColour GenericText}"
             BorderThickness="2"
-            Background="{toolbox:VatSysColour WindowBackground}">
+            Background="{extensions:VatSysColour WindowBackground}">
         <StackPanel>
             <!-- ACID. vatSys shows a line below the title. -->
-            <Border BorderBrush="{toolbox:VatSysColour GenericText}"
+            <Border BorderBrush="{extensions:VatSysColour GenericText}"
                     BorderThickness="0,0,0,2"
                     Height="24">
                 <TextBlock Text="{Binding Callsign}"

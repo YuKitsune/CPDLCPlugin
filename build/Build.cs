@@ -474,19 +474,10 @@ class Build : FalloutBuild
         Log.Information("Plugin installed to {PluginDirectory}", pluginDirectory);
     }
 
-    // The parameter, or a vatSys that the build downloaded before, or a vatSys that the build downloads now. Thus, you
-    // do not need vatSys to build the plugin (for example, in GitHub Actions).
-    async Task<AbsolutePath> GetVatSysExePath()
-    {
-        if (VatSysExePath != null)
-            return VatSysExePath;
-
-        var setupDirectory = TemporaryDirectory / "vatsys-setup";
-        var downloadedExePath = setupDirectory / "bin" / "vatSys.exe";
-        return downloadedExePath.FileExists()
-            ? downloadedExePath
-            : await VatSysBuildTasks.DownloadVatSys(setupDirectory);
-    }
+    // The parameter, or a vatSys that the build downloaded before or downloads now. Thus, you do not need vatSys to
+    // build the plugin (for example, in GitHub Actions).
+    async Task<AbsolutePath> GetVatSysExePath() =>
+        VatSysExePath ?? await VatSysBuildTasks.FindOrDownloadVatSys(TemporaryDirectory / "vatsys-setup");
 
     // The assembly and file versions cannot have a pre-release label or build metadata
     string GetMajorMinorPatch()

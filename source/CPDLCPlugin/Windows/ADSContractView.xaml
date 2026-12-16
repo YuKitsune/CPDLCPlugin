@@ -3,11 +3,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:toolbox="clr-namespace:VatSysExtensions;assembly=VatSysExtensions.Wpf"
-        xmlns:toolboxControls="clr-namespace:VatSysExtensions.Controls;assembly=VatSysExtensions.Wpf"
+        xmlns:extensions="clr-namespace:VatSysExtensions;assembly=VatSysExtensions.Wpf"
+        xmlns:extensionsControls="clr-namespace:VatSysExtensions.Controls;assembly=VatSysExtensions.Wpf"
         xmlns:viewModels="clr-namespace:CPDLCPlugin.ViewModels"
         xmlns:converters="clr-namespace:CPDLCPlugin.Converters"
-        Background="{toolbox:VatSysColour WindowBackground}"
+        Background="{extensions:VatSysColour WindowBackground}"
         d:DataContext="{d:DesignInstance Type=viewModels:ADSContractViewModel, IsDesignTimeCreatable=True}"
         mc:Ignorable="d">
     <UserControl.Resources>
@@ -38,7 +38,7 @@
 
             <!-- A read-only value in a box -->
             <Style x:Key="ValueBorderStyle" TargetType="Border">
-                <Setter Property="BorderBrush" Value="{toolbox:VatSysColour GenericText}"/>
+                <Setter Property="BorderBrush" Value="{extensions:VatSysColour GenericText}"/>
                 <Setter Property="BorderThickness" Value="1"/>
                 <Setter Property="Height" Value="24"/>
             </Style>
@@ -137,7 +137,7 @@
                    Placement="Bottom"
                    StaysOpen="False"
                    AllowsTransparency="True">
-                <Border Background="{toolbox:VatSysColour WindowBackground}">
+                <Border Background="{extensions:VatSysColour WindowBackground}">
                     <Border Style="{StaticResource OutlineBorderStyle}">
                         <StackPanel>
                             <Button Content="DEF"

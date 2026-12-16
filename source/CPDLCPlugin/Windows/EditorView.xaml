@@ -3,13 +3,13 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:toolbox="clr-namespace:VatSysExtensions;assembly=VatSysExtensions.Wpf"
-        xmlns:toolboxControls="clr-namespace:VatSysExtensions.Controls;assembly=VatSysExtensions.Wpf"
+        xmlns:extensions="clr-namespace:VatSysExtensions;assembly=VatSysExtensions.Wpf"
+        xmlns:extensionsControls="clr-namespace:VatSysExtensions.Controls;assembly=VatSysExtensions.Wpf"
         xmlns:local="clr-namespace:CPDLCPlugin"
         xmlns:viewModels="clr-namespace:CPDLCPlugin.ViewModels"
         xmlns:converters="clr-namespace:CPDLCPlugin.Converters"
         xmlns:popups="clr-namespace:CPDLCPlugin.Popups"
-        Background="{toolbox:VatSysColour WindowBackground}"
+        Background="{extensions:VatSysColour WindowBackground}"
         d:DataContext="{d:DesignInstance Type=viewModels:EditorViewModel}"
         mc:Ignorable="d"
         Width="640">
@@ -31,7 +31,7 @@
             </Style>
 
             <Style x:Key="DownlinkMessageBackground" TargetType="Border">
-                <Setter Property="Background" Value="{toolbox:VatSysColour InteractiveText}"/>
+                <Setter Property="Background" Value="{extensions:VatSysColour InteractiveText}"/>
                 <Style.Triggers>
                     <DataTrigger Value="True">
                         <DataTrigger.Binding>
@@ -55,7 +55,7 @@
                                 <Binding Path="DataContext.SelectedDownlinkMessage" RelativeSource="{RelativeSource Mode=FindAncestor, AncestorType={x:Type UserControl}}" Mode="OneWay"/>
                             </MultiBinding>
                         </DataTrigger.Binding>
-                        <Setter Property="Foreground" Value="{toolbox:VatSysColour InteractiveText}"/>
+                        <Setter Property="Foreground" Value="{extensions:VatSysColour InteractiveText}"/>
                     </DataTrigger>
                 </Style.Triggers>
             </Style>
@@ -73,8 +73,8 @@
                             </MultiBinding>
                         </DataTrigger.Binding>
 
-                        <Setter Property="Background" Value="{toolbox:VatSysColour InteractiveText}"/>
-                        <Setter Property="Foreground" Value="{toolbox:VatSysColour WindowBackground}"/>
+                        <Setter Property="Background" Value="{extensions:VatSysColour InteractiveText}"/>
+                        <Setter Property="Foreground" Value="{extensions:VatSysColour WindowBackground}"/>
                     </DataTrigger>
                 </Style.Triggers>
             </Style>
@@ -87,13 +87,13 @@
 
             <Style x:Key="HotButton" TargetType="Button" BasedOn="{StaticResource Mode2Button}">
                 <Setter Property="Foreground" Value="White"/>
-                <Setter Property="Background" Value="{toolbox:VatSysColour CPDLCSendButton}"/>
+                <Setter Property="Background" Value="{extensions:VatSysColour CPDLCSendButton}"/>
             </Style>
 
             <Style x:Key="SendButton" TargetType="Button" BasedOn="{StaticResource ButtonBaseStyle}">
                 <Setter Property="MinWidth" Value="80"/>
                 <Setter Property="Foreground" Value="White"/>
-                <Setter Property="Background" Value="{toolbox:VatSysColour CPDLCSendButton}"/>
+                <Setter Property="Background" Value="{extensions:VatSysColour CPDLCSendButton}"/>
             </Style>
 
             <Style x:Key="LineNumberButton" TargetType="Button" BasedOn="{StaticResource ButtonBaseStyle}">
@@ -101,7 +101,7 @@
                 <Setter Property="Height" Value="24"/>
                 <Setter Property="Margin" Value="0,0,4,0"/>
                 <Setter Property="FontSize" Value="10"/>
-                <Setter Property="Foreground" Value="{toolbox:VatSysColour InteractiveText}"/>
+                <Setter Property="Foreground" Value="{extensions:VatSysColour InteractiveText}"/>
                 <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             </Style>
 
@@ -215,7 +215,7 @@
                 </WrapPanel>
             </Grid>
 
-            <Separator Grid.Row="1" Grid.Column="1" toolboxControls:Bevel.Orientation="Vertical"/>
+            <Separator Grid.Row="1" Grid.Column="1" extensionsControls:Bevel.Orientation="Vertical"/>
 
             <!-- To Editor section -->
             <Grid Grid.Row="1" Grid.Column="2">
@@ -231,7 +231,7 @@
                 </WrapPanel>
             </Grid>
 
-            <Separator Grid.Row="1" Grid.Column="3" toolboxControls:Bevel.Orientation="Vertical"/>
+            <Separator Grid.Row="1" Grid.Column="3" extensionsControls:Bevel.Orientation="Vertical"/>
 
             <!-- Unable section -->
             <Grid Grid.Row="1" Grid.Column="4">
@@ -300,7 +300,7 @@
                                                     <Binding Path="DataContext.SelectedUplinkMessageElement" RelativeSource="{RelativeSource Mode=FindAncestor, AncestorType={x:Type UserControl}}" Mode="OneWay"/>
                                                 </MultiBinding>
                                             </DataTrigger.Binding>
-                                            <Setter Property="Background" Value="{toolbox:VatSysColour InteractiveText}"/>
+                                            <Setter Property="Background" Value="{extensions:VatSysColour InteractiveText}"/>
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
@@ -316,7 +316,7 @@
                                                         <Binding Path="DataContext.SelectedUplinkMessageElement" RelativeSource="{RelativeSource Mode=FindAncestor, AncestorType={x:Type UserControl}}" Mode="OneWay"/>
                                                     </MultiBinding>
                                                 </DataTrigger.Binding>
-                                                <Setter Property="Foreground" Value="{toolbox:VatSysColour WindowBackground}"/>
+                                                <Setter Property="Foreground" Value="{extensions:VatSysColour WindowBackground}"/>
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -421,7 +421,7 @@
                                                     DataObject.Pasting="TemplatePartTextBox_Pasting"
                                                     LostKeyboardFocus="TemplatePartTextBox_LostKeyboardFocus"
                                                     PreviewMouseRightButtonUp="TemplatePartTextBox_PreviewMouseRightButtonUp"
-                                                    toolboxControls:CursorCapture.IsEnabled="True"
+                                                    extensionsControls:CursorCapture.IsEnabled="True"
                                                     MaxLength="{Binding MaxLength}"
                                                     CharacterCasing="Upper"
                                                     MinWidth="60"
@@ -439,7 +439,7 @@
         </Grid>
 
         <!-- Action Buttons -->
-        <Border Grid.Row="4" BorderThickness="1" BorderBrush="{toolbox:VatSysColour GenericText}" Margin="8" Padding="4">
+        <Border Grid.Row="4" BorderThickness="1" BorderBrush="{extensions:VatSysColour GenericText}" Margin="8" Padding="4">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
