@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:toolbox="clr-namespace:vatSysToolbox;assembly=vatSysToolbox"
+             xmlns:toolbox="clr-namespace:VatSysExtensions;assembly=VatSysExtensions.Wpf"
              xmlns:viewModels="clr-namespace:CPDLCPlugin.ViewModels"
              xmlns:popups="clr-namespace:CPDLCPlugin.Popups"
              d:DataContext="{d:DesignInstance Type=viewModels:LevelPopupViewModel}"
@@ -11,7 +11,7 @@
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/vatSysToolbox;component/Styles.xaml" />
+                <ResourceDictionary Source="/VatSysExtensions.Wpf;component/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>

@@ -2,8 +2,8 @@ using CPDLCPlugin.Configuration;
 using CPDLCPlugin.ViewModels;
 using CPDLCPlugin.Windows;
 using MediatR;
-using vatSysToolbox;
-using vatSysToolbox.Windows;
+using VatSysExtensions.Core;
+using VatSysExtensions.Windows;
 
 namespace CPDLCPlugin.Messages;
 
@@ -13,7 +13,7 @@ public class OpenConnectionRequestWindowRequestHandler(
     WindowManager windowManager,
     PluginConfiguration pluginConfiguration,
     IMediator mediator,
-    Plugin plugin,
+    Extension plugin,
     IErrorWindow errorWindow)
     : IRequestHandler<OpenConnectionRequestWindowRequest>
 {

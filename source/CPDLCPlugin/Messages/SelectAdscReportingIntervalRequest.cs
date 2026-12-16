@@ -7,7 +7,7 @@ namespace CPDLCPlugin.Messages;
 public record SelectAdscReportingIntervalRequest(string Callsign, TimeSpan ReportingInterval) : IRequest;
 
 public class SelectAdscReportingIntervalRequestHandler(
-    Plugin plugin,
+    Extension plugin,
     ILogger logger)
     : IRequestHandler<SelectAdscReportingIntervalRequest>
 {

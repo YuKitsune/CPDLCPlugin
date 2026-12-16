@@ -45,10 +45,8 @@ jobs:
           global-json-file: global.json
       - name: 'Restore: dotnet tools'
         run: dotnet tool restore
-      - name: 'Run: AddNuGetSource, Release'
-        run: dotnet fallout AddNuGetSource Release
+      - name: 'Run: Release'
+        run: dotnet fallout Release
         env:
           GitHubToken: ${{ secrets.GITHUB_TOKEN }}
-          NuGetUsername: ${{ secrets.NUGET_USERNAME }}
-          NuGetToken: ${{ secrets.NUGET_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

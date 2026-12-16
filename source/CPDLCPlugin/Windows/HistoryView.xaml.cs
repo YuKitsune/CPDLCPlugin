@@ -2,7 +2,7 @@
 using System.Windows.Controls;
 using System.Windows.Input;
 using CPDLCPlugin.ViewModels;
-using vatSysToolbox.Windows;
+using VatSysExtensions.Windows;
 
 namespace CPDLCPlugin.Windows;
 

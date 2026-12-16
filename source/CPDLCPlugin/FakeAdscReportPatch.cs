@@ -1,7 +1,7 @@
 using System.Windows.Forms;
 using HarmonyLib;
 using vatsys;
-using vatSysToolbox;
+using VatSysExtensions.Core;
 
 namespace CPDLCPlugin;
 
@@ -29,6 +29,14 @@ public static class FakeAdscReportPatch
         new Harmony(HarmonyId).Patch(
             method,
             prefix: new HarmonyMethod(typeof(FakeAdscReportPatch), nameof(AsdMouseDownPrefix)));
+    }
+
+    public static void Remove()
+    {
+        new Harmony(HarmonyId).UnpatchAll(HarmonyId);
+        _armed = false;
+        _onClick = null;
+        _errorWindow = null;
     }
 
     public static void Arm()

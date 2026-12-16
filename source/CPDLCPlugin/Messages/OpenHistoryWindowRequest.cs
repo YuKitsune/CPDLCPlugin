@@ -4,8 +4,8 @@ using CPDLCPlugin.Windows;
 using System.Windows;
 using System.Windows.Forms;
 using MediatR;
-using vatSysToolbox;
-using vatSysToolbox.Windows;
+using VatSysExtensions.Core;
+using VatSysExtensions.Windows;
 
 namespace CPDLCPlugin.Messages;
 

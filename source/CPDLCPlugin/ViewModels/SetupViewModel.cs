@@ -4,8 +4,8 @@ using CommunityToolkit.Mvvm.Messaging;
 using CPDLCPlugin.Messages;
 using CPDLCPlugin.Server;
 using MediatR;
-using vatSysToolbox;
-using vatSysToolbox.Windows;
+using VatSysExtensions.Core;
+using VatSysExtensions.Windows;
 
 namespace CPDLCPlugin.ViewModels;
 

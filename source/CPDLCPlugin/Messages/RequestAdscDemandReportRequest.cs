@@ -6,7 +6,7 @@ namespace CPDLCPlugin.Messages;
 public record RequestAdscDemandReportRequest(string Callsign) : IRequest;
 
 public class RequestAdscDemandReportRequestHandler(
-    Plugin plugin,
+    Extension plugin,
     ILogger logger)
     : IRequestHandler<RequestAdscDemandReportRequest>
 {

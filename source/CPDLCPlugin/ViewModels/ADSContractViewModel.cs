@@ -4,8 +4,8 @@ using CommunityToolkit.Mvvm.Messaging;
 using CPDLCPlugin.Messages;
 using CPDLCServer.Contracts;
 using MediatR;
-using vatSysToolbox;
-using vatSysToolbox.Windows;
+using VatSysExtensions.Core;
+using VatSysExtensions.Windows;
 
 namespace CPDLCPlugin.ViewModels;
 
@@ -16,7 +16,7 @@ public partial class ADSContractViewModel : ObservableObject,
     IRecipient<AdscReportExpiredNotification>,
     IDisposable
 {
-    readonly Plugin _plugin;
+    readonly Extension _plugin;
     readonly AdscContractStore _adscContractStore;
     readonly AdscReportStore _adscReportStore;
     readonly IMediator _mediator;
@@ -25,7 +25,7 @@ public partial class ADSContractViewModel : ObservableObject,
     bool _disposed;
 
     public ADSContractViewModel(
-        Plugin plugin,
+        Extension plugin,
         AdscContractStore adscContractStore,
         AdscReportStore adscReportStore,
         IMediator mediator,

@@ -10,8 +10,8 @@ using CPDLCServer.Contracts;
 using MediatR;
 using Serilog;
 using Serilog.Core;
-using vatSysToolbox;
-using vatSysToolbox.Windows;
+using VatSysExtensions.Core;
+using VatSysExtensions.Windows;
 
 namespace CPDLCPlugin.ViewModels;
 

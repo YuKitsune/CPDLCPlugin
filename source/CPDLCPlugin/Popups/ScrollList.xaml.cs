@@ -3,7 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
 using CPDLCPlugin.ViewModels;
-using vatSysToolbox.Controls;
+using VatSysExtensions.Controls;
 
 namespace CPDLCPlugin.Popups;
 

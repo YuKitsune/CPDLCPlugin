@@ -6,7 +6,7 @@ namespace CPDLCPlugin.Messages;
 public record ArchiveRequest(Guid DialogueId) : IRequest;
 
 public class ArchiveRequestHandler(
-    Plugin plugin,
+    Extension plugin,
     ILogger logger)
     : IRequestHandler<ArchiveRequest>
 {

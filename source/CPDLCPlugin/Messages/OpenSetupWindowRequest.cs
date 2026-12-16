@@ -3,8 +3,8 @@ using CPDLCPlugin.Server;
 using CPDLCPlugin.ViewModels;
 using CPDLCPlugin.Windows;
 using MediatR;
-using vatSysToolbox;
-using vatSysToolbox.Windows;
+using VatSysExtensions.Core;
+using VatSysExtensions.Windows;
 
 namespace CPDLCPlugin.Messages;
 
@@ -14,7 +14,7 @@ public class OpenSetupWindowRequestHandler(
     WindowManager windowManager,
     PluginConfiguration pluginConfiguration,
     IMediator mediator,
-    Plugin plugin,
+    Extension plugin,
     IErrorWindow errorWindow,
     AuthenticationStore authenticationStore,
     IGuiInvoker guiInvoker,

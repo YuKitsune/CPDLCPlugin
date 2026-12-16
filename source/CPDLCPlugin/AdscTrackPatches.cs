@@ -58,6 +58,12 @@ public static class AdscTrackPatches
         }
     }
 
+    public static void Remove()
+    {
+        new Harmony(HarmonyId).UnpatchAll(HarmonyId);
+        _display = null;
+    }
+
     static MethodInfo RequireMethod(string typeColonMethodName)
     {
         return AccessTools.Method(typeColonMethodName)

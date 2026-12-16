@@ -1,6 +1,6 @@
 using vatsys;
 using vatsys.Plugin;
-using vatSysToolbox;
+using VatSysExtensions.Core;
 
 namespace CPDLCPlugin.LabelItems;
 

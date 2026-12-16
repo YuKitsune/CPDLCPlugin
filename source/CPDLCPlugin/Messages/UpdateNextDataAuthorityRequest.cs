@@ -4,7 +4,7 @@ using CPDLCServer.Contracts;
 using MediatR;
 using Newtonsoft.Json;
 using Serilog;
-using vatSysToolbox;
+using VatSysExtensions.Core;
 
 namespace CPDLCPlugin.Messages;
 

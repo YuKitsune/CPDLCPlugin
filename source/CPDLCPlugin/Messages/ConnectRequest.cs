@@ -2,13 +2,13 @@
 using MediatR;
 using Serilog;
 using vatsys;
-using vatSysToolbox;
+using VatSysExtensions.Core;
 
 namespace CPDLCPlugin.Messages;
 
 public record ConnectRequest(string ServerEndpoint, string StationId) : IRequest;
 
-public class ConnectRequestHandler(Plugin plugin, IMediator mediator, IErrorWindow errorWindow, ILogger logger) : IRequestHandler<ConnectRequest>
+public class ConnectRequestHandler(Extension plugin, IMediator mediator, IErrorWindow errorWindow, ILogger logger) : IRequestHandler<ConnectRequest>
 {
     public async Task Handle(ConnectRequest request, CancellationToken cancellationToken)
     {

@@ -11,11 +11,23 @@ Before installing the CPDLC Plugin, ensure you have the following:
 - [vatSys](https://virtualairtrafficsystem.com/) (version 1.4.20 or later)
 - .NET Framework 4.7.2 or later
 
-## Installing from GitHub
+Each release contains the CPDLC Plugin as an extension and as a plugin. Install only one of them. If you install both, vatSys runs the CPDLC Plugin two times.
 
-1. Download the [latest release from GitHub](https://github.com/YuKitsune/CPDLCPlugin/releases).
-2. Extract the `CPDLCPlugin.zip` file into your vatSys plugins directory (`Documents\vatSys Files\Profiles\<Profile Name>\Plugins\CPDLCPlugin`).
-3. Run the `unblock-dlls.bat` helper script (included in the `CPDLCPlugin.zip` file) to unblock all the `.dll` files.
+## Installing as an extension
+
+The [vatSys Extension Host](https://github.com/YuKitsune/vatSysToolbox/tree/main/source/VatSysExtensionHost) loads the extension. It can update the extension while vatSys runs.
+
+1. Install the vatSys Extension Host.
+2. Download `dev.eoinmotherway.cpdlc-<version>.vsext` from the [latest release on GitHub](https://github.com/YuKitsune/CPDLCPlugin/releases).
+3. Put the file into your vatSys plugins directory (`Documents\vatSys Files\Profiles\<Profile Name>\Plugins`).
+
+## Installing as a plugin
+
+1. Download `CPDLCPlugin.<version>.zip` from the [latest release on GitHub](https://github.com/YuKitsune/CPDLCPlugin/releases).
+2. Extract the zip file into your vatSys plugins directory (`Documents\vatSys Files\Profiles\<Profile Name>\Plugins\CPDLCPlugin`).
+3. Run the `unblock-dlls.bat` helper script (included in the zip file) to unblock all the `.dll` files.
+
+The release does not include `CPDLC.yaml`. See [Configuration](./configuration.md).
 
 ## Verifying Installation
 

@@ -10,7 +10,7 @@ public record BeginDialogueRequest(
     bool CanAction)
     : IRequest;
 
-public class BeginDialogueRequestHandler(Plugin plugin, ILogger logger)
+public class BeginDialogueRequestHandler(Extension plugin, ILogger logger)
     : IRequestHandler<BeginDialogueRequest>
 {
     public async Task Handle(BeginDialogueRequest request, CancellationToken cancellationToken)

@@ -5,7 +5,7 @@ using MediatR;
 using Serilog;
 using vatsys;
 using vatsys.Plugin;
-using vatSysToolbox;
+using VatSysExtensions.Core;
 
 namespace CPDLCPlugin.Messages;
 
@@ -22,7 +22,7 @@ public class RebuildCpdlcStatusLabelItemsRequestHandler(
     IMediator mediator,
     IErrorWindow errorWindow,
     ILogger logger,
-    Plugin plugin) : IRequestHandler<RebuildCpdlcStatusLabelItemsRequest>
+    Extension plugin) : IRequestHandler<RebuildCpdlcStatusLabelItemsRequest>
 {
     public async Task Handle(RebuildCpdlcStatusLabelItemsRequest request, CancellationToken cancellationToken)
     {

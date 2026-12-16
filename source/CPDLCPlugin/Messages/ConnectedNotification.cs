@@ -7,7 +7,7 @@ namespace CPDLCPlugin.Messages;
 public record ConnectedNotification : INotification;
 
 public class ConnectedNotificationHandler(
-    Plugin plugin,
+    Extension plugin,
     DialogueStore dialogueStore,
     AircraftConnectionStore aircraftConnectionStore,
     AcarsStationStore acarsStationStore,

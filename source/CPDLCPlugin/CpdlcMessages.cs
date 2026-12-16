@@ -2,7 +2,7 @@ namespace CPDLCPlugin;
 
 /// <summary>
 /// The messages that other plugins (for example, the buttons of the Eurocat Menus plugin) use to control the CPDLC
-/// plugin. Send these messages to the mailbox <see cref="Plugin.MailboxName"/>. The plugin ignores the payload.
+/// plugin. Send these messages to the mailbox <see cref="Extension.MailboxName"/>. The plugin ignores the payload.
 /// </summary>
 public static class CpdlcMessages
 {

@@ -2,7 +2,6 @@ using System.Collections.Concurrent;
 using CPDLCPlugin.Configuration;
 using CPDLCServer.Contracts;
 using vatsys;
-using vatSysToolbox.Infrastructure;
 
 namespace CPDLCPlugin;
 
@@ -15,7 +14,7 @@ public record AdscTrack(AdscReportDto Report, DateTimeOffset Shown, bool Extrapo
 /// Holds the ADS-C tracks that move flight plan tracks on the ASD.
 /// The patches in <see cref="AdscTrackPatches"/> read this class on the vatSys threads, so all members are synchronous.
 /// </summary>
-public class AdscTrackDisplay(IClock clock, PluginConfiguration configuration)
+public class AdscTrackDisplay(TimeProvider timeProvider, PluginConfiguration configuration)
 {
     // vatSys extrapolates the flight plan positions every 10 seconds, and also each time it processes a flight plan.
     // Show the reported position for this minimum time, so that a controller can see the ADSC symbol.
@@ -31,7 +30,7 @@ public class AdscTrackDisplay(IClock clock, PluginConfiguration configuration)
     /// </summary>
     public void Show(AdscReportDto report)
     {
-        var track = new AdscTrack(report, clock.UtcNow(), Extrapolated: false);
+        var track = new AdscTrack(report, timeProvider.GetUtcNow(), Extrapolated: false);
         var shownTrack = _tracks.AddOrUpdate(
             report.Callsign,
             track,
@@ -96,7 +95,7 @@ public class AdscTrackDisplay(IClock clock, PluginConfiguration configuration)
         if (!_tracks.TryGetValue(fdr.Callsign, out var track))
             return null;
 
-        var now = clock.UtcNow();
+        var now = timeProvider.GetUtcNow();
         if (now - track.Shown < _minimumReportedPositionTime)
             return new Coordinate(track.Report.Latitude, track.Report.Longitude);
 

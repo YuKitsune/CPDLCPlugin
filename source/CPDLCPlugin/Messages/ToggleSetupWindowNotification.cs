@@ -1,8 +1,8 @@
 using CPDLCPlugin.Windows;
 using MediatR;
-using vatSysToolbox.BackgroundWork;
-using vatSysToolbox.MediatR;
-using vatSysToolbox.Windows;
+using VatSysExtensions.Core.BackgroundWork;
+using VatSysExtensions.MediatR;
+using VatSysExtensions.Windows;
 
 namespace CPDLCPlugin.Messages;
 

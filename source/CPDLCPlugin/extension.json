@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "dev.eoinmotherway.cpdlc",
+  "name": "CPDLC Plugin",
+  "version": "0.0.0",
+  "description": "CPDLC for vatSys, through a relay server.",
+  "developer": "Eoin Motherway",
+  "license": "MIT",
+  "links": {
+    "homepage": "https://github.com/YuKitsune/CPDLCPlugin",
+    "documentation": "https://cpdlc.eoinmotherway.dev"
+  },
+  "entryAssembly": "CPDLCPlugin.dll"
+}
