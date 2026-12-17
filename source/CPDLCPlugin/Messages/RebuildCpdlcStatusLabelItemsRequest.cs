@@ -5,7 +5,7 @@ using MediatR;
 using Serilog;
 using vatsys;
 using vatsys.Plugin;
-using vatSysToolbox;
+using VatSysExtensions.Core;
 
 namespace CPDLCPlugin.Messages;
 
@@ -20,9 +20,9 @@ public class RebuildCpdlcStatusLabelItemsRequestHandler(
     SuspendedMessageStore suspendedMessageStore,
     IJurisdictionChecker jurisdictionChecker,
     IMediator mediator,
-    IErrorReporter errorReporter,
+    IErrorWindow errorWindow,
     ILogger logger,
-    Plugin plugin) : IRequestHandler<RebuildCpdlcStatusLabelItemsRequest>
+    Extension plugin) : IRequestHandler<RebuildCpdlcStatusLabelItemsRequest>
 {
     public async Task Handle(RebuildCpdlcStatusLabelItemsRequest request, CancellationToken cancellationToken)
     {
@@ -98,7 +98,7 @@ public class RebuildCpdlcStatusLabelItemsRequestHandler(
                             }
                             catch (Exception ex)
                             {
-                                errorReporter.ReportError(ex, "Error opening CPDLC connection request window");
+                                errorWindow.Show($"Error opening CPDLC connection request window: {ex.Message}");
                             }
                         };
                     }
@@ -117,7 +117,7 @@ public class RebuildCpdlcStatusLabelItemsRequestHandler(
                             }
                             catch (Exception ex)
                             {
-                                errorReporter.ReportError(ex, "Error opening CPDLC Window");
+                                errorWindow.Show($"Error opening CPDLC Window: {ex.Message}");
                             }
                         };
                     }
@@ -136,7 +136,7 @@ public class RebuildCpdlcStatusLabelItemsRequestHandler(
                             }
                             catch (Exception ex)
                             {
-                                errorReporter.ReportError(ex, "Error opening CPDLC window");
+                                errorWindow.Show($"Error opening CPDLC window: {ex.Message}");
                             }
                         };
 
@@ -200,7 +200,7 @@ public class RebuildCpdlcStatusLabelItemsRequestHandler(
                 catch (Exception ex)
                 {
                     // Log but continue processing other aircraft
-                    errorReporter.ReportError(ex, $"Error processing label for {flightDataRecord.Callsign ?? "unknown"}");
+                    errorWindow.Show($"Error processing label for {flightDataRecord.Callsign ?? "unknown"}: {ex.Message}");
                 }
             }
 
@@ -208,7 +208,7 @@ public class RebuildCpdlcStatusLabelItemsRequestHandler(
         }
         catch (Exception ex)
         {
-            errorReporter.ReportError(ex);
+            errorWindow.Show(ex.Message);
         }
     }
 }

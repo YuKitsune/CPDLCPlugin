@@ -5,7 +5,7 @@ namespace CPDLCPlugin.Messages;
 
 public record SendConnectionRequestRequest(string Callsign, string StationId) : IRequest;
 
-public class SendConnectionRequestRequestHandler(Plugin plugin, ILogger logger)
+public class SendConnectionRequestRequestHandler(Extension plugin, ILogger logger)
     : IRequestHandler<SendConnectionRequestRequest>
 {
     public async Task Handle(SendConnectionRequestRequest request, CancellationToken cancellationToken)

@@ -1,7 +1,7 @@
 using System.Windows.Forms;
 using HarmonyLib;
 using vatsys;
-using vatSysToolbox;
+using VatSysExtensions.Core;
 
 namespace CPDLCPlugin;
 
@@ -15,13 +15,13 @@ public static class FakeAdscReportPatch
     const string HarmonyId = "CPDLCPlugin.FakeAdscReport";
 
     static Action<Coordinate>? _onClick;
-    static IErrorReporter? _errorReporter;
+    static IErrorWindow? _errorWindow;
     static volatile bool _armed;
 
-    public static void Apply(Action<Coordinate> onClick, IErrorReporter errorReporter)
+    public static void Apply(Action<Coordinate> onClick, IErrorWindow errorWindow)
     {
         _onClick = onClick;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
 
         var method = AccessTools.Method("vatsys.ASDControlDX:ASD_MouseDown")
             ?? throw new MissingMethodException("Cannot find the vatSys method vatsys.ASDControlDX:ASD_MouseDown");
@@ -29,6 +29,14 @@ public static class FakeAdscReportPatch
         new Harmony(HarmonyId).Patch(
             method,
             prefix: new HarmonyMethod(typeof(FakeAdscReportPatch), nameof(AsdMouseDownPrefix)));
+    }
+
+    public static void Remove()
+    {
+        new Harmony(HarmonyId).UnpatchAll(HarmonyId);
+        _armed = false;
+        _onClick = null;
+        _errorWindow = null;
     }
 
     public static void Arm()
@@ -51,7 +59,7 @@ public static class FakeAdscReportPatch
         }
         catch (Exception ex)
         {
-            _errorReporter?.ReportError(ex, "Cannot send a fake ADS-C report");
+            _errorWindow?.Show($"Cannot send a fake ADS-C report: {ex.Message}");
         }
 
         return false;

@@ -1,10 +1,10 @@
 using vatsys;
 using vatsys.Plugin;
-using vatSysToolbox;
+using VatSysExtensions.Core;
 
 namespace CPDLCPlugin.LabelItems;
 
-public class TextStatusLabelItemProvider(ColourCache colourCache, IErrorReporter errorReporter)
+public class TextStatusLabelItemProvider(ColourCache colourCache, IErrorWindow errorWindow)
 {
     public CustomLabelItem? GetLabelItem(string itemType, FDP2.FDR? fdr)
     {
@@ -83,7 +83,7 @@ public class TextStatusLabelItemProvider(ColourCache colourCache, IErrorReporter
             }
             catch (Exception ex)
             {
-                errorReporter.ReportError(ex, "Failed to handle label item click");
+                errorWindow.Show($"Failed to handle label item click: {ex.Message}");
             }
         };
 
@@ -144,7 +144,7 @@ public class TextStatusLabelItemProvider(ColourCache colourCache, IErrorReporter
             }
             catch (Exception ex)
             {
-                errorReporter.ReportError(ex, "Failed to handle strip item click");
+                errorWindow.Show($"Failed to handle strip item click: {ex.Message}");
             }
         };
 

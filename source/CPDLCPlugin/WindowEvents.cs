@@ -1,13 +1,13 @@
-using vatSysToolbox;
-using vatSysToolbox.Messaging;
-using vatSysToolbox.Windows;
+using VatSysExtensions.Core;
+using VatSysExtensions.Messaging;
+using VatSysExtensions.Windows;
 
 namespace CPDLCPlugin;
 
 /// <summary>
 /// Tells the other plugins (for example, the CPDLC buttons of the Eurocat Menus plugin) when a window opens or closes.
 /// </summary>
-public class WindowEvents(IPluginMessenger messenger, IErrorReporter errorReporter)
+public class WindowEvents(IPluginMessenger messenger, IErrorWindow errorWindow)
 {
     // The messages have no data
     static readonly MessageContent EmptyContent = new("application/json", "{}"u8.ToArray());
@@ -36,7 +36,7 @@ public class WindowEvents(IPluginMessenger messenger, IErrorReporter errorReport
         }
         catch (Exception ex)
         {
-            errorReporter.ReportError(ex, $"Cannot send the message {messageType}");
+            errorWindow.Show($"Cannot send the message {messageType}: {ex.Message}");
         }
     }
 }

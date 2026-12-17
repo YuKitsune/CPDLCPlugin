@@ -1,5 +1,5 @@
 using System.IO;
-using vatSysToolbox.Configuration;
+using VatSysExtensions.Core.Configuration;
 
 namespace CPDLCPlugin.Configuration;
 

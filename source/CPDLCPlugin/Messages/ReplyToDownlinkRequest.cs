@@ -12,7 +12,7 @@ public record ReplyToDownlinkRequest(
     bool CanAction)
     : IRequest;
 
-public class ReplyToDownlinkRequestHandler(Plugin plugin, ILogger logger)
+public class ReplyToDownlinkRequestHandler(Extension plugin, ILogger logger)
     : IRequestHandler<ReplyToDownlinkRequest>
 {
     public async Task Handle(ReplyToDownlinkRequest request, CancellationToken cancellationToken)

@@ -5,7 +5,7 @@ namespace CPDLCPlugin.Messages;
 
 public record DisconnectRequest : IRequest;
 
-public class DisconnectRequestHandler(Plugin plugin, IPublisher publisher, ILogger logger) : IRequestHandler<DisconnectRequest>
+public class DisconnectRequestHandler(Extension plugin, IPublisher publisher, ILogger logger) : IRequestHandler<DisconnectRequest>
 {
     public async Task Handle(DisconnectRequest request, CancellationToken cancellationToken)
     {

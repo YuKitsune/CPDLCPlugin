@@ -1,7 +1,7 @@
 namespace CPDLCPlugin.Server;
 
 /// <summary>
-/// The connection to the CPDLC server, without a dependency on the vatSys <see cref="Plugin"/>.
+/// The connection to the CPDLC server, without a dependency on the vatSys <see cref="Extension"/>.
 /// </summary>
 public interface IServerConnection
 {
@@ -15,7 +15,7 @@ public interface IServerConnection
         CancellationToken cancellationToken);
 }
 
-public class PluginServerConnection(Plugin plugin) : IServerConnection
+public class PluginServerConnection(Extension plugin) : IServerConnection
 {
     public bool IsConnected => plugin.ConnectionManager is { IsConnected: true };
 

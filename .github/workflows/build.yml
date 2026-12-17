@@ -45,8 +45,5 @@ jobs:
           global-json-file: global.json
       - name: 'Restore: dotnet tools'
         run: dotnet tool restore
-      - name: 'Run: AddNuGetSource, CompilePlugin, Test'
-        run: dotnet fallout AddNuGetSource CompilePlugin Test
-        env:
-          NuGetUsername: ${{ secrets.NUGET_USERNAME }}
-          NuGetToken: ${{ secrets.NUGET_TOKEN }}
+      - name: 'Run: CompilePlugin, Test'
+        run: dotnet fallout CompilePlugin Test

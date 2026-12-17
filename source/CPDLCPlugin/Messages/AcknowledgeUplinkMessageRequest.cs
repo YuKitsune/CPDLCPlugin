@@ -5,7 +5,7 @@ namespace CPDLCPlugin.Messages;
 
 public record AcknowledgeUplinkMessageRequest(Guid DialogueId, int MessageId) : IRequest;
 
-public class AcknowledgeMessageRequestHandler(Plugin plugin, ILogger logger)
+public class AcknowledgeMessageRequestHandler(Extension plugin, ILogger logger)
     : IRequestHandler<AcknowledgeUplinkMessageRequest>
 {
     public async Task Handle(AcknowledgeUplinkMessageRequest request, CancellationToken cancellationToken)

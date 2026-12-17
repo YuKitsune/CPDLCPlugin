@@ -2,8 +2,8 @@ using CPDLCPlugin.ViewModels;
 using CPDLCPlugin.Windows;
 using MediatR;
 using Serilog;
-using vatSysToolbox;
-using vatSysToolbox.Windows;
+using VatSysExtensions.Core;
+using VatSysExtensions.Windows;
 
 namespace CPDLCPlugin.Messages;
 
@@ -11,12 +11,12 @@ public record OpenADSContractWindowRequest(string? Callsign = null) : IRequest;
 
 public class OpenADSContractWindowRequestHandler(
     WindowManager windowManager,
-    Plugin plugin,
+    Extension plugin,
     AdscContractStore adscContractStore,
     AdscReportStore adscReportStore,
     IMediator mediator,
     IGuiInvoker guiInvoker,
-    IErrorReporter errorReporter,
+    IErrorWindow errorWindow,
     WindowEvents windowEvents,
     ILogger logger)
     : IRequestHandler<OpenADSContractWindowRequest>
@@ -43,7 +43,7 @@ public class OpenADSContractWindowRequestHandler(
                     adscReportStore,
                     mediator,
                     guiInvoker,
-                    errorReporter,
+                    errorWindow,
                     request.Callsign);
 
                 return new ADSContractView(viewModel);

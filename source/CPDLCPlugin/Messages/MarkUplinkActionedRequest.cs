@@ -6,7 +6,7 @@ namespace CPDLCPlugin.Messages;
 // Send this request after the FDR was updated from an uplink, so that the "X" prefix is removed for all controllers
 public record MarkUplinkActionedRequest(Guid DialogueId, int UplinkMessageId) : IRequest;
 
-public class MarkUplinkActionedRequestHandler(Plugin plugin, ILogger logger)
+public class MarkUplinkActionedRequestHandler(Extension plugin, ILogger logger)
     : IRequestHandler<MarkUplinkActionedRequest>
 {
     public async Task Handle(MarkUplinkActionedRequest request, CancellationToken cancellationToken)

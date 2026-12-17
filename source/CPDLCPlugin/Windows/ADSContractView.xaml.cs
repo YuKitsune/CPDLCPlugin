@@ -38,7 +38,7 @@ public partial class ADSContractView : UserControl
 
     void SelectedPeriodButton_Click(object sender, RoutedEventArgs e)
     {
-        CustomPeriodInput.Value = string.Empty;
+        CustomPeriodInput.Text = string.Empty;
         PeriodPopup.IsOpen = true;
     }
 
@@ -47,12 +47,28 @@ public partial class ADSContractView : UserControl
         PeriodPopup.IsOpen = false;
     }
 
+    // The custom period has only the digits 0 to 9
+    void CustomPeriodInput_PreviewTextInput(object sender, TextCompositionEventArgs e)
+    {
+        if (!e.Text.All(IsDigit))
+            e.Handled = true;
+    }
+
+    // Stops pasted text that has characters that are not digits
+    void CustomPeriodInput_Pasting(object sender, DataObjectPastingEventArgs e)
+    {
+        if (e.DataObject.GetData(typeof(string)) is not string text || !text.All(IsDigit))
+            e.CancelCommand();
+    }
+
+    static bool IsDigit(char c) => c is >= '0' and <= '9';
+
     void CustomPeriodInput_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key != Key.Enter)
             return;
 
-        _viewModel.SelectCustomPeriodCommand.Execute(CustomPeriodInput.Value);
+        _viewModel.SelectCustomPeriodCommand.Execute(CustomPeriodInput.Text);
         PeriodPopup.IsOpen = false;
 
         e.Handled = true;

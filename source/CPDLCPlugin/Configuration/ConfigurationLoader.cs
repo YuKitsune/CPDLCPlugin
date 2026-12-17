@@ -1,5 +1,5 @@
 using System.IO;
-using vatSysToolbox.Configuration;
+using VatSysExtensions.Core.Configuration;
 using YamlDotNet.Serialization;
 
 namespace CPDLCPlugin.Configuration;
@@ -8,10 +8,12 @@ public static class ConfigurationLoader
 {
     const string ConfigFileName = "CPDLC.yaml";
 
-    public static PluginConfiguration Load()
+    // The extension host loads the assembly from bytes, so Assembly.Location is empty. Give the directory of the
+    // assembly file.
+    public static PluginConfiguration Load(string pluginDirectory)
     {
         var configFilePath = ConfigurationLocator.LocateConfigurationFile(
-            typeof(Plugin).Assembly,
+            pluginDirectory,
             ConfigFileName,
             "CPDLC Plugin",
             "CPDLCPlugin",

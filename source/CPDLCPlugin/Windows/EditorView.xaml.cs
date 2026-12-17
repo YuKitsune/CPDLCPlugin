@@ -8,7 +8,7 @@ using CPDLC.Messages;
 using CPDLCPlugin.Messages;
 using CPDLCPlugin.Popups;
 using CPDLCPlugin.ViewModels;
-using vatSysToolbox.Windows;
+using VatSysExtensions.Windows;
 
 namespace CPDLCPlugin.Windows;
 

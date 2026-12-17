@@ -7,8 +7,8 @@ using CPDLCPlugin.Configuration;
 using CPDLCPlugin.Messages;
 using CPDLCServer.Contracts;
 using MediatR;
-using vatSysToolbox;
-using vatSysToolbox.Windows;
+using VatSysExtensions.Core;
+using VatSysExtensions.Windows;
 
 namespace CPDLCPlugin.ViewModels;
 
@@ -26,7 +26,7 @@ public partial class CurrentMessagesViewModel :
     readonly DialogueStore _dialogueStore;
     readonly IMediator _mediator;
     readonly IGuiInvoker _guiInvoker;
-    readonly IErrorReporter _errorReporter;
+    readonly IErrorWindow _errorWindow;
     readonly IWindowHandle _windowHandle;
     readonly IJurisdictionChecker _jurisdictionChecker;
     // The UI thread reads this field. Another thread can set it to false (see Receive(OpenCurrentMessagesWindowRequest)).
@@ -38,7 +38,7 @@ public partial class CurrentMessagesViewModel :
         DialogueStore dialogueStore,
         IMediator mediator,
         IGuiInvoker guiInvoker,
-        IErrorReporter errorReporter,
+        IErrorWindow errorWindow,
         IWindowHandle windowHandle,
         IJurisdictionChecker jurisdictionChecker,
         bool closeWhenEmpty)
@@ -48,7 +48,7 @@ public partial class CurrentMessagesViewModel :
         _dialogueStore = dialogueStore;
         _mediator = mediator;
         _guiInvoker = guiInvoker;
-        _errorReporter = errorReporter;
+        _errorWindow = errorWindow;
         _windowHandle = windowHandle;
         _jurisdictionChecker = jurisdictionChecker;
         _closeWhenEmpty = closeWhenEmpty;
@@ -613,7 +613,7 @@ public partial class CurrentMessagesViewModel :
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -668,7 +668,7 @@ public partial class CurrentMessagesViewModel :
     }
 
     // The window must not close automatically after the controller opens it manually. The view does not bind to this
-    // field. Thus, set it on this thread.
+    // field. So set it on this thread.
     public void Receive(OpenCurrentMessagesWindowRequest message)
     {
         if (_disposed || message.OpenedAutomatically)
@@ -689,7 +689,7 @@ public partial class CurrentMessagesViewModel :
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -705,7 +705,7 @@ public partial class CurrentMessagesViewModel :
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -721,7 +721,7 @@ public partial class CurrentMessagesViewModel :
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -737,7 +737,7 @@ public partial class CurrentMessagesViewModel :
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -753,7 +753,7 @@ public partial class CurrentMessagesViewModel :
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -771,7 +771,7 @@ public partial class CurrentMessagesViewModel :
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -786,7 +786,7 @@ public partial class CurrentMessagesViewModel :
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -799,7 +799,7 @@ public partial class CurrentMessagesViewModel :
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -815,7 +815,7 @@ public partial class CurrentMessagesViewModel :
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex);
+            _errorWindow.Show(ex.Message);
         }
     }
 
@@ -841,7 +841,7 @@ public partial class CurrentMessagesViewModel :
         }
         catch (Exception ex)
         {
-            _errorReporter.ReportError(ex, $"Error extending message display for {currentMessageViewModel.Message.MessageId}");
+            _errorWindow.Show($"Error extending message display for {currentMessageViewModel.Message.MessageId}: {ex.Message}");
         }
     }
 }

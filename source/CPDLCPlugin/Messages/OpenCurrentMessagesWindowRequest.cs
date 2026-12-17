@@ -4,8 +4,8 @@ using CPDLCPlugin.ViewModels;
 using CPDLCPlugin.Windows;
 using System.Windows;
 using MediatR;
-using vatSysToolbox;
-using vatSysToolbox.Windows;
+using VatSysExtensions.Core;
+using VatSysExtensions.Windows;
 
 namespace CPDLCPlugin.Messages;
 
@@ -17,7 +17,7 @@ public class OpenCurrentMessagesWindowRequestHandler(
     PluginConfiguration pluginConfiguration,
     IMediator mediator,
     DialogueStore dialogueStore,
-    IErrorReporter errorReporter,
+    IErrorWindow errorWindow,
     IGuiInvoker guiInvoker,
     IJurisdictionChecker jurisdictionChecker)
     : IRequestHandler<OpenCurrentMessagesWindowRequest>
@@ -37,7 +37,7 @@ public class OpenCurrentMessagesWindowRequestHandler(
                     dialogueStore,
                     mediator,
                     guiInvoker,
-                    errorReporter,
+                    errorWindow,
                     windowHandle,
                     jurisdictionChecker,
                     closeWhenEmpty: request.OpenedAutomatically);
