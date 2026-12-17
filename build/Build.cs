@@ -213,7 +213,7 @@ class Build : FalloutBuild
 
             // The extension
             ExtensionPackageDirectory.CreateOrCleanDirectory();
-            ExtensionBuildTasks.Pack(ExtensionBuildOutputDirectory, ExtensionPackageDirectory, GetSemanticVersion());
+            ExtensionBuildTasks.Pack(ExtensionBuildOutputDirectory, ExtensionPackageDirectory, "CPDLCExtension", GetSemanticVersion());
 
             // The plugin
             PluginPackageDirectory.CreateOrCleanDirectory();
@@ -498,10 +498,10 @@ class Build : FalloutBuild
         Log.Information("Plugin installed to {PluginDirectory}", pluginDirectory);
     }
 
-    // The parameter, or a vatSys that the build downloaded before or downloads now. So you do not need vatSys to
-    // build the plugin (for example, in GitHub Actions).
+    // The parameter, or the vatSys that is installed, or a vatSys that the build downloaded before or downloads now. So
+    // you do not need vatSys to build the plugin (for example, in GitHub Actions).
     async Task<AbsolutePath> GetVatSysExePath() =>
-        VatSysExePath ?? await VatSysBuildTasks.FindOrDownloadVatSys(TemporaryDirectory / "vatsys-setup");
+        VatSysExePath ?? await VatSysBuildTasks.FindOrDownloadVatSys();
 
     // The assembly and file versions cannot have a pre-release label or build metadata
     string GetMajorMinorPatch()

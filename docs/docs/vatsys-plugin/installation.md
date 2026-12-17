@@ -18,7 +18,7 @@ Each release contains the CPDLC Plugin as an extension and as a plugin. Install 
 The [vatSys Extension Host](https://github.com/YuKitsune/vatSysToolbox/tree/main/source/VatSysExtensionHost) loads the extension. It can update the extension while vatSys runs.
 
 1. Install the vatSys Extension Host.
-2. Download `dev.eoinmotherway.cpdlc-<version>.vsext` from the [latest release on GitHub](https://github.com/YuKitsune/CPDLCPlugin/releases).
+2. Download `CPDLCExtension.<version>.vsext` from the [latest release on GitHub](https://github.com/YuKitsune/CPDLCPlugin/releases).
 3. Put the file into your vatSys plugins directory (`Documents\vatSys Files\Profiles\<Profile Name>\Plugins`).
 
 ## Installing as a plugin
