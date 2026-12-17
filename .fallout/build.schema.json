@@ -25,12 +25,11 @@
       "type": "string",
       "enum": [
         "AddMigration",
-        "AddNuGetSource",
         "CheckVersion",
         "CompilePlugin",
         "CompileServer",
-        "DownloadVatSys",
-        "Install",
+        "InstallExtension",
+        "InstallPlugin",
         "PackagePlugin",
         "PackageServer",
         "PublishDockerImage",
@@ -49,7 +48,8 @@
         "Verbose",
         "Normal",
         "Minimal",
-        "Quiet"
+        "Quiet",
+        "Information"
       ]
     },
     "FalloutBuild": {
@@ -68,7 +68,7 @@
         },
         "NoLogo": {
           "type": "boolean",
-          "description": "Disables displaying the NUKE logo"
+          "description": "Disables displaying the Fallout logo"
         },
         "Partition": {
           "type": "string",
@@ -141,25 +141,17 @@
           "type": "string",
           "description": "Name of the migration to add"
         },
-        "NuGetToken": {
-          "type": "string",
-          "description": "GitHub personal access token (classic) with the read:packages scope, for the NuGet feed",
-          "default": "Secrets must be entered via 'fallout :secrets [profile]'"
-        },
-        "NuGetUsername": {
-          "type": "string",
-          "description": "GitHub username for the NuGet feed"
-        },
         "ProfileName": {
-          "type": "string"
+          "type": "string",
+          "description": "The name of the vatSys profile to install the extension to. If empty, the extension is installed for all the profiles (usually in Program Files)"
         },
         "ServerOutputDirectory": {
           "type": "string",
           "description": "Output directory for server build"
         },
-        "VatSysPath": {
+        "VatSysExePath": {
           "type": "string",
-          "description": "Path to the vatSys installation"
+          "description": "Path to vatSys.exe. If empty, the build downloads vatSys"
         }
       }
     },
