@@ -237,6 +237,7 @@ class Build : FalloutBuild
         {
             var dpiAwareFixScript = RootDirectory / "dpiawarefix.bat";
             var unblockDllsScript = RootDirectory / "unblock-dlls.bat";
+            var configFile = RootDirectory / "CPDLC.yaml";
 
             // The extension
             ExtensionPackageDirectory.CreateOrCleanDirectory();
@@ -251,6 +252,7 @@ class Build : FalloutBuild
                 absolutePath.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.MergeAndOverwrite);
             }
 
+            configFile.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
             dpiAwareFixScript.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
             unblockDllsScript.CopyToDirectory(PluginPackageDirectory, ExistsPolicy.FileOverwrite);
 
@@ -383,8 +385,8 @@ class Build : FalloutBuild
             var pluginAsset = await githubClient.Repository.Release.UploadAsset(release, pluginAssetUpload);
             Log.Information("Plugin asset uploaded: {AssetUrl}", pluginAsset.BrowserDownloadUrl);
 
-            // Upload the sample configuration as a separate asset. The extension package and the plugin zip do not
-            // contain it, because the configuration must be in the vatSys profile.
+            // Upload the sample configuration as a separate asset. The extension package does not contain it, because
+            // the configuration must be in the vatSys profile. The plugin zip contains a copy.
             var configFile = RootDirectory / "CPDLC.yaml";
             using var configStream = File.OpenRead(configFile);
             var configAssetUpload = new ReleaseAssetUpload
