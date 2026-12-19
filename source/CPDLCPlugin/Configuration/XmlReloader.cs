@@ -76,8 +76,10 @@ public static class XmlReloader
             existing.StripLayoutSections = layout.StripLayoutSections;
         }
 
-        // The strip panel calculates the item positions again only when it gets a new list of strips.
-        // StripWindow.Process gives it a new list.
+        RefreshStripPanels();
+
+        // StripWindow.Process gives each panel its strips again, which calculates the panel height again
+        // from the new item positions.
         var stripWindowType = AccessTools.TypeByName("vatsys.StripWindow")
             ?? throw new TypeLoadException("Cannot find the vatSys type vatsys.StripWindow");
         var process = AccessTools.Method(stripWindowType, "Process")
@@ -91,6 +93,58 @@ public static class XmlReloader
         foreach (var stripWindow in stripWindows)
         {
             process.Invoke(stripWindow, null);
+        }
+    }
+
+    /// <summary>
+    /// StripPanelDX keeps the position of each strip item in a dictionary keyed by the item's Id, and draws the
+    /// static part of each layout to a cached bitmap. It builds both only when it creates its Direct2D device
+    /// resources. The new sections and items have new Ids, so the panel finds no positions for them and draws
+    /// blank strips. Calculate the positions again now, and remove the device resources so that the next paint
+    /// draws the bitmap again.
+    /// </summary>
+    static void RefreshStripPanels()
+    {
+        var panelType = AccessTools.TypeByName("vatsys.StripPanelDX")
+            ?? throw new TypeLoadException("Cannot find the vatSys type vatsys.StripPanelDX");
+        var doLayouts = AccessTools.Method(panelType, "DoLayouts")
+            ?? throw new MissingMethodException("Cannot find the vatSys method vatsys.StripPanelDX.DoLayouts");
+        var destroyDeviceResources = AccessTools.Method(panelType, "DestroyDeviceResources")
+            ?? throw new MissingMethodException("Cannot find the vatSys method vatsys.StripPanelDX.DestroyDeviceResources");
+        var dcField = AccessTools.Field(panelType, "dc")
+            ?? throw new MissingFieldException("Cannot find the vatSys field vatsys.StripPanelDX.dc");
+        var bitTargetField = AccessTools.Field(panelType, "bitTarget")
+            ?? throw new MissingFieldException("Cannot find the vatSys field vatsys.StripPanelDX.bitTarget");
+
+        var panels = Application.OpenForms
+            .Cast<Form>()
+            .SelectMany(form => FindControls(form, panelType))
+            .ToList();
+
+        foreach (var panel in panels)
+        {
+            doLayouts.Invoke(panel, null);
+
+            // DestroyDeviceResources does not dispose the bitmap target or set dc to null.
+            // CreateDeviceResources runs again (and draws the bitmap again) only when dc is null.
+            destroyDeviceResources.Invoke(panel, null);
+            (bitTargetField.GetValue(panel) as IDisposable)?.Dispose();
+            bitTargetField.SetValue(panel, null);
+            dcField.SetValue(panel, null);
+
+            panel.Invalidate();
+        }
+    }
+
+    static IEnumerable<Control> FindControls(Control control, Type type)
+    {
+        foreach (Control child in control.Controls)
+        {
+            if (type.IsInstanceOfType(child))
+                yield return child;
+
+            foreach (var nested in FindControls(child, type))
+                yield return nested;
         }
     }
 }
