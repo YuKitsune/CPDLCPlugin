@@ -138,6 +138,7 @@ public class Extension : IExtension, ILabelItemProvider, IStripItemProvider, IRe
 
         ApplyAdscTrackPatches();
         ApplyFakeAdscReportPatch();
+        ApplyStripItemClickPatch();
 
         AddToolbarItems();
 
@@ -295,6 +296,19 @@ public class Extension : IExtension, ILabelItemProvider, IStripItemProvider, IRe
         catch (Exception ex)
         {
             _errorWindow.Show($"Cannot use fake ADS-C reports: {ex.Message}");
+        }
+    }
+
+    void ApplyStripItemClickPatch()
+    {
+        try
+        {
+            StripItemClickPatch.Apply(_errorWindow);
+            _stopActions.Push(StripItemClickPatch.Remove);
+        }
+        catch (Exception ex)
+        {
+            _errorWindow.Show($"Cannot handle clicks on the CPDLC strip items: {ex.Message}");
         }
     }
 
