@@ -621,14 +621,7 @@ public class Extension : IExtension, ILabelItemProvider, IStripItemProvider, IRe
             if (result.Succeeded)
             {
                 SetInstallationMenuState(installed: true);
-                var reloaded = TryReloadXml();
-                System.Windows.Forms.MessageBox.Show(
-                    reloaded
-                        ? "CPDLC label & strip items installed successfully."
-                        : "CPDLC label & strip items installed successfully.\n\nPlease restart vatSys to apply the changes.",
-                    Name,
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                ReloadXml();
             }
             else
             {
@@ -660,14 +653,7 @@ public class Extension : IExtension, ILabelItemProvider, IStripItemProvider, IRe
             if (result.Succeeded)
             {
                 SetInstallationMenuState(installed: false);
-                var reloaded = TryReloadXml();
-                System.Windows.Forms.MessageBox.Show(
-                    reloaded
-                        ? "CPDLC label & strip items uninstalled successfully."
-                        : "CPDLC label & strip items uninstalled successfully.\n\nPlease restart vatSys to apply the changes.",
-                    Name,
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                ReloadXml();
             }
             else
             {
@@ -684,17 +670,15 @@ public class Extension : IExtension, ILabelItemProvider, IStripItemProvider, IRe
         }
     }
 
-    bool TryReloadXml()
+    void ReloadXml()
     {
         try
         {
             XmlReloader.Reload();
-            return true;
         }
         catch (Exception ex)
         {
-            _errorWindow.Show($"Failed to reload Labels.xml/Strips.xml: {ex.Message}");
-            return false;
+            _errorWindow.Show($"Failed to reload Labels.xml/Strips.xml: {ex.Message}. Restart vatSys to apply the changes.");
         }
     }
 
