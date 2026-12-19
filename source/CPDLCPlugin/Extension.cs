@@ -138,6 +138,7 @@ public class Extension : IExtension, ILabelItemProvider, IStripItemProvider, IRe
 
         ApplyAdscTrackPatches();
         ApplyFakeAdscReportPatch();
+        ApplyStripItemClickPatch();
 
         AddToolbarItems();
 
@@ -295,6 +296,19 @@ public class Extension : IExtension, ILabelItemProvider, IStripItemProvider, IRe
         catch (Exception ex)
         {
             _errorWindow.Show($"Cannot use fake ADS-C reports: {ex.Message}");
+        }
+    }
+
+    void ApplyStripItemClickPatch()
+    {
+        try
+        {
+            StripItemClickPatch.Apply(_errorWindow);
+            _stopActions.Push(StripItemClickPatch.Remove);
+        }
+        catch (Exception ex)
+        {
+            _errorWindow.Show($"Cannot handle clicks on the CPDLC strip items: {ex.Message}");
         }
     }
 
@@ -607,8 +621,11 @@ public class Extension : IExtension, ILabelItemProvider, IStripItemProvider, IRe
             if (result.Succeeded)
             {
                 SetInstallationMenuState(installed: true);
+                var reloaded = TryReloadXml();
                 System.Windows.Forms.MessageBox.Show(
-                    "CPDLC label & strip items installed successfully.\n\nPlease restart vatSys to apply the changes.",
+                    reloaded
+                        ? "CPDLC label & strip items installed successfully."
+                        : "CPDLC label & strip items installed successfully.\n\nPlease restart vatSys to apply the changes.",
                     Name,
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
@@ -643,8 +660,11 @@ public class Extension : IExtension, ILabelItemProvider, IStripItemProvider, IRe
             if (result.Succeeded)
             {
                 SetInstallationMenuState(installed: false);
+                var reloaded = TryReloadXml();
                 System.Windows.Forms.MessageBox.Show(
-                    "CPDLC label & strip items uninstalled successfully.\n\nPlease restart vatSys to apply the changes.",
+                    reloaded
+                        ? "CPDLC label & strip items uninstalled successfully."
+                        : "CPDLC label & strip items uninstalled successfully.\n\nPlease restart vatSys to apply the changes.",
                     Name,
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
@@ -661,6 +681,20 @@ public class Extension : IExtension, ILabelItemProvider, IStripItemProvider, IRe
         catch (Exception ex)
         {
             _errorWindow.Show($"Failed to uninstall label & strip items: {ex.Message}");
+        }
+    }
+
+    bool TryReloadXml()
+    {
+        try
+        {
+            XmlReloader.Reload();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _errorWindow.Show($"Failed to reload Labels.xml/Strips.xml: {ex.Message}");
+            return false;
         }
     }
 
