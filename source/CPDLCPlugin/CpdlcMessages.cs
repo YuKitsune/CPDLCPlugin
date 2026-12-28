@@ -2,7 +2,8 @@ namespace CPDLCPlugin;
 
 /// <summary>
 /// The messages that other plugins (for example, the buttons of the Eurocat Menus plugin) use to control the CPDLC
-/// plugin. Send these messages to the mailbox <see cref="Extension.MailboxName"/>. The plugin ignores the payload.
+/// plugin. Send these messages to the mailbox <see cref="Extension.MailboxName"/>. The plugin ignores the payload,
+/// unless the description of the message gives a payload.
 /// </summary>
 public static class CpdlcMessages
 {
@@ -20,6 +21,14 @@ public static class CpdlcMessages
     /// Opens or closes the CPDLC History window for the selected track.
     /// </summary>
     public const string ToggleHistoryWindow = "dev.eoinmotherway.cpdlc.toggle-history-window";
+
+    /// <summary>
+    /// A request for the next data authority of an aircraft (for example, from the CMC function of the Eurocat Flight
+    /// Plan Window). The payload is a JSON object with the property <c>Callsign</c>. The reply is a JSON object with the
+    /// property <c>NextDataAuthority</c>: the ATSU code, or <c>null</c> if this station is not the current data
+    /// authority of the aircraft, or the aircraft has no next data authority.
+    /// </summary>
+    public const string GetNextDataAuthority = "dev.eoinmotherway.cpdlc.get-next-data-authority";
 
     // The plugin sends these messages to all plugins when a window opens or closes. The payload is an empty JSON object.
 
