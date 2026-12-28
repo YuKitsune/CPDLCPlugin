@@ -33,6 +33,10 @@ public class UpdateNextDataAuthorityRequestHandler(
         if (ourAircraft is null)
             return;
 
+        // Another plugin set the next data authority. See ChangeNextDataAuthorityRequest.
+        if (ourAircraft.NextDataAuthorityInfo is ManualNextDataAuthorityInfo)
+            return;
+
         logger.Verbose("Calculating next data authority for {Callsign}", request.Callsign);
 
         var newInfo = await CalculateNextDataAuthority(
