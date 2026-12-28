@@ -30,6 +30,22 @@ public static class CpdlcMessages
     /// </summary>
     public const string GetNextDataAuthority = "dev.eoinmotherway.cpdlc.get-next-data-authority";
 
+    /// <summary>
+    /// A request to change the next data authority of an aircraft by hand. The payload is a JSON object with the
+    /// properties <c>Callsign</c> and <c>NextDataAuthority</c> (the ATSU code). An empty or <c>null</c>
+    /// <c>NextDataAuthority</c> clears the change, and the plugin calculates the next data authority again. The reply is
+    /// a JSON object with the properties <c>NextDataAuthority</c> (the new next data authority, or <c>null</c>) and
+    /// <c>Error</c> (<c>null</c>, or the reason that the plugin did not change it).
+    /// </summary>
+    public const string ChangeNextDataAuthority = "dev.eoinmotherway.cpdlc.change-next-data-authority";
+
+    /// <summary>
+    /// A request to instruct an aircraft to log on (CM logon) to a station. The payload is a JSON object with the
+    /// properties <c>Callsign</c> and <c>StationId</c> (the ATSU code). The reply is a JSON object with the property
+    /// <c>Error</c>: <c>null</c>, or the reason that the plugin did not send the instruction.
+    /// </summary>
+    public const string InstructLogon = "dev.eoinmotherway.cpdlc.instruct-logon";
+
     // The plugin sends these messages to all plugins when a window opens or closes. The payload is an empty JSON object.
 
     public const string SetupWindowOpened = "dev.eoinmotherway.cpdlc.setup-window-opened";

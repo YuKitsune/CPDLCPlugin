@@ -34,8 +34,11 @@ public class GetNextDataAuthorityRequestHandler(
                  c.StationId == serverConnection.StationIdentifier &&
                  c.DataAuthorityState == DataAuthorityState.CurrentDataAuthority);
 
-        return ourAircraft?.NextDataAuthorityInfo is ValidNextDataAuthorityInfo info
-            ? new GetNextDataAuthorityResponse(info.NextDataAuthority)
-            : None;
+        return ourAircraft?.NextDataAuthorityInfo switch
+        {
+            ValidNextDataAuthorityInfo info => new GetNextDataAuthorityResponse(info.NextDataAuthority),
+            ManualNextDataAuthorityInfo info => new GetNextDataAuthorityResponse(info.NextDataAuthority),
+            _ => None
+        };
     }
 }
